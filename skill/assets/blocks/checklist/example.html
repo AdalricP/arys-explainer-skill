@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checklist</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+function miniFlow(div) {
+  const s = EX.svg('svg', { viewBox: '0 0 300 40', width: 300 });
+  const labels = ['messy script', 'tests', 'you sign off'];
+  labels.forEach((t, i) => {
+    const x = 4 + i * 102;
+    s.append(EX.svg('rect', { x, y: 6, width: 92, height: 28, rx: 3, fill: 'none', stroke: EX.css('--line2') }));
+    const tx = EX.svg('text', { x: x + 46, y: 24, 'text-anchor': 'middle', 'font-size': 11, fill: EX.css('--ink'), 'font-family': 'sans-serif' }); tx.textContent = t; s.append(tx);
+    if (i < 2) s.append(EX.svg('path', { d: 'M' + (x + 94) + ' 20h6m-3-3l3 3-3 3', fill: 'none', stroke: EX.css('--sub') }));
+  });
+  div.append(s);
+}
+EX.stage('checklist', [
+  { name: "today's checklist", render: el => EX.checklist(el, { title: "Today", items: [
+      { text: 'Draft the intro', detail: 'Only the bottleneck argument; examples later.', done: true },
+      { text: 'Design the explainer blocks', detail: 'Light blocks first, heavy ones after.', open: true },
+      { text: 'Finish primitives skill', fig: miniFlow },
+      { text: 'Run it on 10 PDFs' }] }, { send: 'Send what is left', key: 'demo-today' }) },
+  { name: 'what to know: primitives', render: el => EX.checklist(el, { title: 'You should come away knowing', items: [
+      { text: 'A primitive is one small tested tool', detail: 'Does one job, has a test, has a sign-off.', done: true },
+      { text: 'Nothing ships without your sign-off' },
+      { text: 'Tests use real data, never made-up output', detail: 'If the data is missing, the primitive says so.' },
+      { text: 'Skills run inside Claude, no inbox in the middle' }] }, { key: 'demo-know' }) }
+]);
+</script>
+</body>
+</html>

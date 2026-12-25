@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>system-design</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const talk = {
+  zones: [{ id: 'br', label: 'Browser tab', kind: 'machine' }, { id: 'mac', label: 'Your Mac, 127.0.0.1', kind: 'machine' }],
+  parts: [
+    { id: 'page', kind: 'client', label: 'Explainer page', sub: 'has a Send button', zone: 'br', note: 'Any block that asks something (decision-tree, chat-button) calls EX.send(text).' },
+    { id: 'send', kind: 'service', label: 'EX.send', sub: 'one function', zone: 'br', file: 'base/base.js', note: 'Tries the direct line first; if it is closed or fails, copies to the clipboard instead.' },
+    { id: 'clip', layer: 1, kind: 'cache', label: 'Clipboard', sub: 'fallback', zone: 'br', note: 'Used when no listener is running, e.g. the page is opened from file://.' },
+    { id: 'listen', kind: 'service', label: 'listen.py', sub: '127.0.0.1:8765', zone: 'mac', file: 'scripts/listen.py', note: 'Stdlib HTTP server. Serves the page folder and prints each POST body to stdout.' },
+    { id: 'claude', kind: 'agent', label: 'Claude Code session', sub: 'via Monitor', zone: 'mac', note: 'Each printed line wakes the session as one event: "From the page: ...".' }
+  ],
+  links: [
+    { from: 'page', to: 'send', label: 'click Send', kind: 'sync' },
+    { from: 'send', to: 'listen', label: 'POST /ex-send', kind: 'sync', note: 'Same origin, no CORS. 200 means the line is open.' },
+    { from: 'listen', to: 'claude', label: 'prints line', kind: 'async', note: 'stdout, picked up by Monitor. The page does not wait for Claude to answer.' },
+    { from: 'send', to: 'clip', label: 'copy if POST fails', kind: 'async' },
+    { from: 'clip', to: 'claude', label: 'you paste', kind: 'async', note: 'The slow path: you paste the text into the session by hand.' }
+  ]
+};
+const web = {
+  zones: [{ id: 'user', label: 'User device', kind: 'machine' }, { id: 'vpc', label: 'Private network (VPC)', kind: 'network' }, { id: 'aws', label: 'Cloud services', kind: 'cloud' }],
+  parts: [
+    { id: 'br', kind: 'client', label: 'Browser', sub: 'React app', zone: 'user' },
+    { id: 'api', kind: 'service', label: 'API', sub: 'Node, 3 replicas', zone: 'vpc', file: 'server/index.ts', note: 'Stateless. Validates the request, then answers from cache, the database, or hands work to the queue.' },
+    { id: 'cache', kind: 'cache', label: 'Redis', sub: 'hot reads, 60 s TTL', zone: 'vpc' },
+    { id: 'db', kind: 'db', label: 'Postgres', sub: 'primary + replica', zone: 'vpc', note: 'Source of truth. Writes go to the primary only.' },
+    { id: 'q', kind: 'queue', label: 'Job queue', sub: 'report jobs', zone: 'vpc' },
+    { id: 'w', kind: 'worker', label: 'Worker', sub: 'builds PDFs', zone: 'vpc', file: 'worker/report.ts' },
+    { id: 's3', kind: 'store', label: 'S3 bucket', sub: 'finished files', zone: 'aws' },
+    { id: 'mail', kind: 'external', label: 'Email API', sub: 'third party', zone: 'aws' }
+  ],
+  links: [
+    { from: 'br', to: 'api', label: 'POST /reports', kind: 'sync' },
+    { from: 'api', to: 'cache', label: 'GET key', kind: 'data' },
+    { from: 'api', to: 'db', label: 'INSERT report', kind: 'data' },
+    { from: 'api', to: 'q', label: 'enqueue', kind: 'async', note: 'Returns 202 to the browser right away; the heavy work happens later.' },
+    { from: 'q', to: 'w', label: 'delivers job', kind: 'async' },
+    { from: 'w', to: 'db', label: 'reads rows', kind: 'data' },
+    { from: 'w', to: 's3', label: 'uploads PDF', kind: 'sync' },
+    { from: 'w', to: 'mail', label: 'sends link', kind: 'async' }
+  ]
+};
+const soft = {
+  zones: [{ id: 'm', label: 'Your Mac', kind: 'machine' }, { id: 'web', label: 'Internet', kind: 'cloud' }],
+  parts: [
+    { id: 'main', kind: 'agent', label: 'Claude session', sub: 'reads SKILL.md', zone: 'm', file: 'skills/01-soft-research/SKILL.md', note: 'Splits your question into 4 angles and starts one searcher per angle.' },
+    { id: 'a1', kind: 'agent', label: '4 Sonnet agents', sub: 'one per angle', zone: 'm', note: 'Direct, repos, community, local. Run in parallel; each writes only its own raw file.' },
+    { id: 'api', kind: 'external', label: 'Search APIs', sub: 'web, GitHub', zone: 'web' },
+    { id: 'raw', kind: 'file', label: 'raw/*.json', sub: 'one per agent', zone: 'm' },
+    { id: 'merge', kind: 'service', label: 'merge.py', sub: 'no LLM', zone: 'm', file: 'skills/01-soft-research/scripts/merge.py', note: 'Candidates found by more searchers rank higher.' },
+    { id: 'ans', layer: 3, kind: 'file', label: 'answer.md', sub: 'ranked links', zone: 'm' }
+  ],
+  links: [
+    { from: 'main', to: 'a1', label: 'spawns', kind: 'async' },
+    { from: 'a1', to: 'api', label: 'queries', kind: 'sync' },
+    { from: 'a1', to: 'raw', label: 'writes', kind: 'data' },
+    { from: 'raw', to: 'merge', label: 'reads', kind: 'data' },
+    { from: 'merge', to: 'ans', label: 'writes', kind: 'data' },
+    { from: 'ans', to: 'main', label: 'read back', kind: 'data' }
+  ]
+};
+const cc = {
+  zones: [{ id: 'proc', label: 'Dashboard, 127.0.0.1:8765', kind: 'machine' }, { id: 'repo', label: 'my-skills repo', kind: 'repo' }],
+  parts: [
+    { id: 'ui', kind: 'client', label: 'Board UI', sub: 'Dashboard', zone: 'proc', file: 'construction/cc-ui/' },
+    { id: 'cc', kind: 'service', label: 'cc.py', sub: 'stdlib HTTP', zone: 'proc', file: 'construction/cc.py', note: 'Serves the UI and a small JSON API. Writes only board.json, checklist.md and warnings.md.' },
+    { id: 'board', kind: 'file', label: 'board.json', sub: 'cards + columns', zone: 'repo', file: '.construction/command/board.json' },
+    { id: 'run', kind: 'worker', label: 'runner', sub: 'Finish run', zone: 'proc', file: 'construction/runner/runner.py', note: 'Makes a git worktree per task and a tmux session to run it in.' },
+    { id: 'ag', kind: 'agent', label: 'Claude agent', sub: 'one per task', zone: 'proc', note: 'Each task runs in its own worktree so runs do not touch each other.' }
+  ],
+  links: [
+    { from: 'ui', to: 'cc', label: 'GET board', kind: 'sync' },
+    { from: 'cc', to: 'board', label: 'merges save', kind: 'data' },
+    { from: 'ui', to: 'cc', label: 'POST finish', kind: 'sync' },
+    { from: 'cc', to: 'run', label: 'starts', kind: 'async' },
+    { from: 'run', to: 'ag', label: 'new tmux', kind: 'async' }
+  ]
+};
+EX.stage('system-design', [
+  { name: 'talk to Claude from a page', render: el => EX.systemDesign(el, talk, { flow: [0, 1, 2, 3, 4] }) },
+  { name: 'typical web app', render: el => EX.systemDesign(el, web, { flow: [0, 3, 4, 5, 6, 7] }) },
+  { name: 'soft-research run', render: el => EX.systemDesign(el, soft) },
+  { name: 'Dashboard', render: el => EX.systemDesign(el, cc, { flow: [2, 3, 4] }) }
+]);
+</script>
+</body>
+</html>

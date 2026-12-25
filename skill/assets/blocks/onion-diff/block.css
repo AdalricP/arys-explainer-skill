@@ -1,0 +1,58 @@
+/* onion-diff: A (theirs) = --c1 dashed, B (ours) = --hl thick, changed = --warn with ≠. Tokens only. */
+.ex-onion-diff { --oa: .575; --ob: .575; font: var(--t-s)/1.5 var(--ui); color: var(--text); }
+.ex-onion-diff-head { font: 600 var(--t-s)/1.4 var(--ui); color: var(--ink); margin-bottom: var(--s2); }
+.ex-onion-diff-box { overflow-x: auto; padding: var(--s1) 0; }
+.ex-onion-diff-svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+.ex-onion-diff-info { min-height: 3em; margin-top: var(--s2); padding: var(--s2) 0; border-top: var(--hair); color: var(--text); }
+.ex-onion-diff-info b { color: var(--ink); font-weight: 600; }
+.ex-onion-diff-info .mute { color: var(--sub); }
+
+/* controls */
+.ex-onion-diff-ctl { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s1); }
+.ex-onion-diff-ctl input[type=range] { flex: 1 1 120px; min-width: 100px; accent-color: var(--ink); margin: 0; }
+.ex-onion-diff-ctl button { font: 500 var(--t-xs)/1 var(--ui); color: var(--sub); background: none; border: var(--hair); border-radius: var(--r); padding: 6px 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.ex-onion-diff-ctl button:hover { color: var(--ink); border-color: var(--line2); }
+.ex-onion-diff-ctl .blink.on { color: var(--ink); border-color: var(--ink); }
+.ex-onion-diff[data-side="a"] .end.a, .ex-onion-diff[data-side="b"] .end.b { color: var(--ink); border-color: var(--line2); }
+.ex-onion-diff-ctl .end span { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-onion-diff i, .ex-onion-diff-key i { font: 700 10px/14px var(--ui); font-style: normal; display: inline-block; min-width: 16px; height: 14px; text-align: center; border-radius: 2px; color: var(--bg); }
+.ex-onion-diff .a > i { background: var(--c1); }
+.ex-onion-diff .b > i { background: var(--hl); }
+.ex-onion-diff .chg > i { background: var(--warn); }
+.ex-onion-diff-key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s3); font: var(--t-xs)/1.4 var(--ui); color: var(--sub); }
+.ex-onion-diff-key .k { display: inline-flex; align-items: center; gap: 6px; }
+
+/* svg parts */
+.ex-onion-diff-svg text { font-family: var(--ui); text-anchor: middle; }
+.ex-od-node .bx { fill: var(--panel); stroke: var(--line2); stroke-width: 1.25; transition: stroke-width var(--fast); }
+.ex-od-node .nl { font-size: 12.5px; font-weight: 500; fill: var(--ink); }
+.ex-od-node.st-a .bx { stroke: var(--c1); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.ex-od-node.st-b .bx { stroke: var(--hl); stroke-width: 2.25; }
+.ex-od-node.st-chg .bx { stroke: var(--warn); stroke-width: 1.5; }
+.ex-od-node .dv { stroke: var(--line); stroke-width: 1; }
+.ex-od-node.slot .bx { fill: none; stroke: var(--line2); stroke-width: 1; stroke-dasharray: 2 3; }
+.ex-od-node .tg text { font-size: 10px; font-weight: 700; fill: var(--bg); }
+.ex-od-node.st-a .tg rect { fill: var(--c1); }
+.ex-od-node.st-b .tg rect { fill: var(--hl); }
+.ex-od-node.st-chg .tg rect { fill: var(--warn); }
+.ex-od-node, .ex-od-edge { cursor: pointer; outline: none; }
+.ex-od-node.on .bx, .ex-od-node:focus-visible .bx { stroke-width: 3; fill: var(--soft); }
+
+.ex-od-edge .hit { fill: none; stroke: transparent; stroke-width: 14; }
+.ex-od-edge .ln { fill: none; stroke: var(--sub); stroke-width: 1.25; }
+.ex-od-edge .hd { fill: var(--sub); }
+.ex-od-edge .el { font-size: 11.5px; fill: var(--sub); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.ex-od-edge.st-a .ln { stroke: var(--c1); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.ex-od-edge.st-a .hd { fill: var(--c1); }
+.ex-od-edge.st-b .ln { stroke: var(--hl); stroke-width: 2.25; }
+.ex-od-edge.st-b .hd { fill: var(--hl); }
+.ex-od-edge.st-chg .ln { stroke: var(--warn); stroke-width: 1.5; }
+.ex-od-edge.st-chg .hd { fill: var(--warn); }
+.ex-od-edge.st-a .el, .ex-od-edge.st-b .el, .ex-od-edge.st-chg .el { fill: var(--ink); }
+.ex-od-edge.on .ln { stroke-width: 3; }
+
+/* onion fades: only-A parts and A labels at --oa, only-B at --ob */
+.ex-onion-diff .op-a { opacity: var(--oa); transition: opacity var(--med) var(--ease); }
+.ex-onion-diff .op-b { opacity: var(--ob); transition: opacity var(--med) var(--ease); }
+.ex-od-edge.st-chg .el.ea { fill: var(--c1); }
+.ex-od-edge.st-chg .el.eb { fill: var(--hl); }

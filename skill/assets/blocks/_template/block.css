@@ -1,0 +1,3 @@
+/* _template: copy this folder to blocks/<name>/. Every class starts with .ex-<name>. Tokens only, no raw colours. */
+.ex-template { border: var(--hair); border-radius: var(--r); background: var(--panel); padding: var(--s4); font: var(--t-s)/1.5 var(--ui); color: var(--text); }
+.ex-template b { color: var(--ink); }

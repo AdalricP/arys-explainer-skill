@@ -1,0 +1,9 @@
+.ex-tldr { border-top: 2px solid var(--ink); border-bottom: var(--hair); padding: var(--s4) 0; font-family: var(--ui); }
+.ex-tldr-tag { font: 600 var(--t-xs)/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--sub); margin-bottom: var(--s2); }
+.ex-tldr-answer { font: 600 clamp(20px, 4.4vw, 28px)/1.3 var(--ui); letter-spacing: -.01em; color: var(--ink); margin: 0; }
+.ex-tldr-answer em { font-style: normal; color: var(--acc); border-bottom: 2px solid var(--hl); }
+.ex-tldr-sub { font: var(--t-s)/1.5 var(--ui); color: var(--sub); margin: var(--s2) 0 0; }
+.ex-tldr-why { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s2); margin-top: var(--s4); }
+.ex-tldr-why > div { background: var(--soft); border-radius: var(--r); padding: var(--s2) var(--s3); font-size: var(--t-s); line-height: 1.45; color: var(--text); transition: background var(--fast); }
+.ex-tldr-why > div:hover { background: var(--hl-soft); }
+.ex-tldr-why b { display: block; color: var(--ink); font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }

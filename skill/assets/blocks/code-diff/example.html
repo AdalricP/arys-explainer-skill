@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code-diff</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="../code/block.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="../code/block.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const S_BEFORE = `function onAnswer(id, answer) {
+  const text = \`SIGNOFF \${id}: \${answer}\`;
+  const res = await fetch('/api/inbox', {
+    method: 'POST',
+    body: JSON.stringify({ text })
+  });
+  if (!res.ok) return toast('inbox down: ' + res.status);
+  toast('Sent to Dashboard');
+  mark(id, answer);
+}`;
+const S_AFTER = `async function onAnswer(id, answer) {
+  const text = \`SIGNOFF \${id}: \${answer}\`;
+  await navigator.clipboard.writeText(text);
+  toast('Copied. Paste to Claude');
+  mark(id, answer);
+}`;
+const H_BEFORE = `import math
+
+def hoeffding_n(eps, delta, lo=0.0, hi=1.0):
+    """Samples so the mean is within eps of truth w.p. >= 1 - delta."""
+    if eps <= 0 or not 0 < delta < 1:
+        raise ValueError("need eps > 0 and 0 < delta < 1")
+    width = hi - lo
+    n = width ** 2 * math.log(1 / delta) / (2 * eps ** 2)
+    return int(n)`;
+const H_AFTER = `import math
+
+def hoeffding_n(eps, delta, lo=0.0, hi=1.0):
+    """Samples so the mean is within eps of truth w.p. >= 1 - delta."""
+    if eps <= 0 or not 0 < delta < 1:
+        raise ValueError("need eps > 0 and 0 < delta < 1")
+    width = hi - lo
+    n = width ** 2 * math.log(2 / delta) / (2 * eps ** 2)
+    return math.ceil(n)`;
+const M_BEFORE = `def merge(reports):
+    groups = []
+    for rep in reports:
+        angle = rep.get("angle") or "?"
+        for pos, c in enumerate(rep.get("candidates") or []):
+            u, ns = norm_url(c.get("url")), name_keys(c.get("name"))
+            if not u and not ns:
+                continue
+            hit = dict(c, angle=angle, pos=pos)
+            match = [g for g in groups if same(g)]
+            g = match[0] if match else new_group(groups)
+            g["hits"].append(hit)
+
+    out = []
+    for g in groups:
+        hits = g["hits"]
+        angles = sorted({h["angle"] for h in hits})
+        out.append({"name": hits[0]["name"], "_key": (-len(angles), min(h["pos"] for h in hits))})
+    out.sort(key=lambda r: r["_key"])
+    return out`;
+const M_AFTER = M_BEFORE
+  .replace('        out.append({"name": hits[0]["name"], "_key": (-len(angles), min(h["pos"] for h in hits))})',
+    '        best = min(hits, key=lambda h: (FIT_ORDER.get(h.get("fit"), 3), h["pos"]))\n        out.append({"name": best["name"], "_key": (-len(angles), FIT_ORDER.get(best.get("fit"), 3), min(h["pos"] for h in hits))})');
+EX.stage('code-diff', [
+  { name: 'signoff.html: inbox to clipboard', render: el => EX.codeDiff(el, { before: S_BEFORE, after: S_AFTER, lang: 'js', title: 'signoff.html · onAnswer()',
+      why: ['await needs async; the old version never had it.', 'No /api/inbox: skills talk to Claude directly, so copy the line for pasting.'] }) },
+  { name: 'Hoeffding: two bugs', render: el => EX.codeDiff(el, { before: H_BEFORE, after: H_AFTER, lang: 'py', title: 'hoeffding_n.py',
+      why: ['Two-sided bound: P(|mean − mu| ≥ eps) ≤ 2·exp(−2n·eps²), so the log is ln(2/delta).'] }, { mode: 'split' }) },
+  { name: 'merge.py: add fit to the tie-break', render: el => EX.codeDiff(el, { before: M_BEFORE, after: M_AFTER, lang: 'py', title: 'merge.py · ranking',
+      why: ['Ties on agreement now break by best fit (direct, close, adjacent) before list position.'] }) }
+]);
+</script>
+</body>
+</html>

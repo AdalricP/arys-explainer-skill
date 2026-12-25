@@ -1,0 +1,19 @@
+.ex-concept-map { font-family: var(--ui); }
+.ex-concept-map svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ex-concept-map text { font-family: var(--ui); fill: var(--ink); }
+.ex-concept-map-hull { stroke: none; }
+.ex-concept-map-cl { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; fill: var(--sub) !important; }
+.ex-concept-map-edge { stroke: var(--sub); stroke-width: 1.5; fill: none; transition: opacity var(--fast); }
+.ex-concept-map-arrow { fill: var(--sub); }
+.ex-concept-map-rel { font-size: 11px; font-style: italic; fill: var(--sub) !important; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.ex-concept-map-node rect { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; transition: fill var(--fast), stroke var(--fast); }
+.ex-concept-map-node.core rect { fill: var(--ink); }
+.ex-concept-map-node.core text { fill: var(--bg) !important; font-weight: 700; }
+.ex-concept-map-node text { font-size: 13px; font-weight: 500; }
+.ex-concept-map-node { cursor: pointer; transition: opacity var(--fast); }
+.ex-concept-map-node:hover rect, .ex-concept-map-node.on rect { stroke: var(--hl); fill: var(--hl-soft); }
+.ex-concept-map-node.core:hover rect, .ex-concept-map-node.core.on rect { fill: var(--ink); stroke: var(--hl); }
+.ex-concept-map.dim .dim { opacity: .18; }
+.ex-concept-map-edge.on { stroke: var(--hl); stroke-width: 2.5; }
+.ex-concept-map-note { margin-top: var(--s2); min-height: 40px; font: var(--t-s)/1.5 var(--ui); color: var(--sub); }
+.ex-concept-map-note b { color: var(--ink); }

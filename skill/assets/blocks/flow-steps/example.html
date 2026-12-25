@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flow-steps</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const soft = {
+  nodes: [
+    { id: 'q', label: 'Your question' }, { id: 's', label: 'soft-research', sub: 'splits into angles' },
+    { id: 'd', label: 'direct', sub: 'Sonnet' }, { id: 'r', label: 'repos', sub: 'Sonnet' }, { id: 'c', label: 'community', sub: 'Sonnet' }, { id: 'l', label: 'local', sub: 'Sonnet' },
+    { id: 'm', label: 'merge.py', sub: 'ranks by agreement', count: '12 → 5' }, { id: 'a', label: 'Answer', sub: 'ranked list' }
+  ],
+  edges: [{ from: 'q', to: 's' }, { from: 's', to: 'd', label: '×4' }, { from: 's', to: 'r' }, { from: 's', to: 'c' }, { from: 's', to: 'l' },
+    { from: 'd', to: 'm', label: '×4' }, { from: 'r', to: 'm' }, { from: 'c', to: 'm' }, { from: 'l', to: 'm' }, { from: 'm', to: 'a' }],
+  steps: [
+    { at: 'q', caption: 'You ask: does a skill for X already exist?' },
+    { at: 's', caption: 'The skill turns it into 4 search angles.' },
+    { at: ['d', 'r', 'c', 'l'], caption: 'Four Sonnet searchers run at once, one per angle.' },
+    { at: 'm', caption: 'merge.py pools ~12 candidates, ranks by how many searchers agree.' },
+    { at: 'a', caption: 'You get the top 5 with links.' }
+  ]
+};
+const ask = {
+  nodes: [
+    { id: 'u', label: 'You', sub: '"explain this"' }, { id: 'g', label: 'SKILL.md', sub: 'fire or skip?' }, { id: 'i', label: 'INDEX', sub: 'pick blocks' },
+    { id: 'b', label: 'blocks', sub: 'copy 2 into page' }, { id: 'v', label: 'shot.py', sub: 'look at it' }, { id: 'p', label: 'Page', sub: 'opens for you' }
+  ],
+  edges: [{ from: 'u', to: 'g', label: 'asks' }, { from: 'g', to: 'i', label: 'reads' }, { from: 'i', to: 'b', label: 'picks' }, { from: 'b', to: 'v', label: 'renders' }, { from: 'v', to: 'p', label: 'if clean' }],
+  steps: [
+    { at: 'u', caption: 'You ask for an explanation.' }, { at: 'g', caption: 'The skill checks the gate: worth a page, or 2 lines?' },
+    { at: 'i', caption: 'Reads the index only (one line per block), not the code.' }, { at: 'b', caption: 'Copies just the blocks it needs.' },
+    { at: 'v', caption: 'Screenshots day and night, phone and desktop; fixes overlaps.' }, { at: 'p', caption: 'Shows you the finished page.' }
+  ]
+};
+EX.stage('flow-steps', [
+  { name: 'soft-research, step 3 (fan-out)', render: el => EX.flowSteps(el, soft, { step: 2 }) },
+  { name: 'soft-research, end', render: el => EX.flowSteps(el, soft, { step: 4 }) },
+  { name: 'top-down pipeline', render: el => EX.flowSteps(el, ask, { dir: 'TB', step: 2 }) },
+  { name: 'left to right', render: el => EX.flowSteps(el, ask, { step: 1 }) }
+]);
+</script>
+</body>
+</html>

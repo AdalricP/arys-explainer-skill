@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>algo-flow</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+// Banker's algorithm, resource-request check. State from Silberschatz (Operating System Concepts, deadlock chapter):
+// resources A B C, Available (3,3,2); P1 asks (1,0,2), Need1 (1,2,2); then P4 asks (3,3,0), Need4 (4,3,1).
+const BANKER = {
+  nodes: [
+    { id: 's', kind: 'start', label: 'Start' },
+    { id: 'rq', kind: 'io', label: 'Pi sends Request' },
+    { id: 'd1', kind: 'decision', label: 'Request ≤ Need?', note: 'Need = what Pi said it might still ask for (its max claim minus what it holds).' },
+    { id: 'd2', kind: 'decision', label: 'Request ≤ Available?' },
+    { id: 'pa', kind: 'process', label: 'pretend to allocate', note: 'Available −= Request, Allocation += Request, Need −= Request. Nothing is handed out yet.' },
+    { id: 'd3', kind: 'decision', label: 'safe state?', note: 'Safety check: is there an order in which every process can still finish with what is left?' },
+    { id: 'gr', kind: 'process', label: 'grant the request' },
+    { id: 'd4', kind: 'decision', label: 'another request?' },
+    { id: 'e', kind: 'end', label: 'End' },
+    { id: 'x1', kind: 'process', label: 'error: over max claim', tone: 'err' },
+    { id: 'x2', kind: 'process', label: 'Pi waits', tone: 'err' },
+    { id: 'x3', kind: 'process', label: 'roll back, Pi waits', tone: 'err' }
+  ],
+  edges: [
+    { from: 's', to: 'rq' }, { from: 'rq', to: 'd1' },
+    { from: 'd1', to: 'd2', label: 'True' }, { from: 'd1', to: 'x1', label: 'False' },
+    { from: 'd2', to: 'pa', label: 'True' }, { from: 'd2', to: 'x2', label: 'False' },
+    { from: 'pa', to: 'd3' },
+    { from: 'd3', to: 'gr', label: 'True' }, { from: 'd3', to: 'x3', label: 'False' },
+    { from: 'gr', to: 'd4' },
+    { from: 'd4', to: 'e', label: 'False' }, { from: 'd4', to: 'rq', label: 'True' },
+    { from: 'x1', to: 'e' }, { from: 'x2', to: 'e' }, { from: 'x3', to: 'e' }
+  ]
+};
+const BANKER_TRACE = [
+  { at: 's', caption: 'Five processes share resources A B C.', vars: { Available: '(3,3,2)' } },
+  { at: 'rq', caption: 'P1 asks for (1,0,2).', vars: { i: 1, Request: '(1,0,2)', Need: '(1,2,2)', Available: '(3,3,2)' } },
+  { at: 'd1', caption: '(1,0,2) ≤ (1,2,2) → True', vars: { i: 1, Request: '(1,0,2)', Need: '(1,2,2)', Available: '(3,3,2)' } },
+  { at: 'd2', caption: '(1,0,2) ≤ (3,3,2) → True', vars: { i: 1, Request: '(1,0,2)', Need: '(1,2,2)', Available: '(3,3,2)' } },
+  { at: 'pa', caption: 'Book it on paper only.', vars: { i: 1, Request: '(1,0,2)', Need: '(0,2,0)', Available: '(2,3,0)' } },
+  { at: 'd3', caption: 'Order P1, P3, P4, P0, P2 lets all finish → True', vars: { i: 1, Request: '(1,0,2)', Need: '(0,2,0)', Available: '(2,3,0)' } },
+  { at: 'gr', caption: 'P1 gets (1,0,2).', vars: { i: 1, Request: '(1,0,2)', Need: '(0,2,0)', Available: '(2,3,0)' } },
+  { at: 'd4', caption: 'P4 is asking too → True, loop back.', vars: { i: 1, Request: '(1,0,2)', Need: '(0,2,0)', Available: '(2,3,0)' } },
+  { at: 'rq', caption: 'P4 asks for (3,3,0).', vars: { i: 4, Request: '(3,3,0)', Need: '(4,3,1)', Available: '(2,3,0)' } },
+  { at: 'd1', caption: '(3,3,0) ≤ (4,3,1) → True', vars: { i: 4, Request: '(3,3,0)', Need: '(4,3,1)', Available: '(2,3,0)' } },
+  { at: 'd2', caption: '(3,3,0) ≤ (2,3,0)? Only 2 of A left → False', vars: { i: 4, Request: '(3,3,0)', Need: '(4,3,1)', Available: '(2,3,0)' } },
+  { at: 'x2', caption: 'P4 waits until A is freed.', vars: { i: 4, Request: '(3,3,0)', Need: '(4,3,1)', Available: '(2,3,0)' } },
+  { at: 'e', caption: 'Done.', vars: { i: 4, Request: '(3,3,0)', Need: '(4,3,1)', Available: '(2,3,0)' } }
+];
+
+// binary search for x = 23 in a sorted list
+const BS = {
+  nodes: [
+    { id: 's', kind: 'start', label: 'search(a, x)' },
+    { id: 'i', kind: 'process', label: 'lo = 0, hi = n − 1' },
+    { id: 'd1', kind: 'decision', label: 'lo ≤ hi?', note: 'Empty range means x is not in the list.' },
+    { id: 'm', kind: 'process', label: 'mid = (lo + hi) // 2' },
+    { id: 'd2', kind: 'decision', label: 'a[mid] == x?' },
+    { id: 'd3', kind: 'decision', label: 'a[mid] < x?' },
+    { id: 'lo', kind: 'process', label: 'lo = mid + 1', note: 'x is right of mid: drop the left half.' },
+    { id: 'nf', kind: 'end', label: 'return −1' },
+    { id: 'f', kind: 'end', label: 'return mid' },
+    { id: 'hi', kind: 'process', label: 'hi = mid − 1', note: 'x is left of mid: drop the right half.' }
+  ],
+  edges: [
+    { from: 's', to: 'i' }, { from: 'i', to: 'd1' },
+    { from: 'd1', to: 'm', label: 'True' }, { from: 'd1', to: 'nf', label: 'False' },
+    { from: 'm', to: 'd2' },
+    { from: 'd2', to: 'd3', label: 'False' }, { from: 'd2', to: 'f', label: 'True' },
+    { from: 'd3', to: 'lo', label: 'True' }, { from: 'd3', to: 'hi', label: 'False' },
+    { from: 'lo', to: 'd1' }, { from: 'hi', to: 'd1' }
+  ]
+};
+const A = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+const BS_TRACE = (function () {   // computed, not typed in
+  const t = [], v = o => Object.assign({ x: 23 }, o);
+  let lo = 0, hi = A.length - 1, mid;
+  t.push({ at: 's', vars: { a: A, x: 23 }, caption: 'Find 23 in 10 sorted numbers.' });
+  t.push({ at: 'i', vars: v({ lo, hi }), caption: 'Range is the whole list.' });
+  for (;;) {
+    t.push({ at: 'd1', vars: v({ lo, hi }), caption: lo + ' ≤ ' + hi + ' → ' + (lo <= hi ? 'True' : 'False') });
+    if (lo > hi) { t.push({ at: 'nf', vars: v({ lo, hi }), caption: 'Not found.' }); break; }
+    mid = (lo + hi) >> 1;
+    t.push({ at: 'm', vars: v({ lo, hi, mid, 'a[mid]': A[mid] }), caption: 'Middle of ' + lo + '…' + hi + ' is ' + mid + '.' });
+    t.push({ at: 'd2', vars: v({ lo, hi, mid, 'a[mid]': A[mid] }), caption: A[mid] + ' == 23 → ' + (A[mid] === 23 ? 'True' : 'False') });
+    if (A[mid] === 23) { t.push({ at: 'f', vars: v({ lo, hi, mid, 'a[mid]': A[mid] }), caption: 'Found at index ' + mid + ' after ' + t.filter(s => s.at === 'm').length + ' looks.' }); break; }
+    t.push({ at: 'd3', vars: v({ lo, hi, mid, 'a[mid]': A[mid] }), caption: A[mid] + ' < 23 → ' + (A[mid] < 23 ? 'True' : 'False') });
+    if (A[mid] < 23) { lo = mid + 1; t.push({ at: 'lo', vars: v({ lo, hi, mid, 'a[mid]': A[mid] }), caption: 'Keep the right half.' }); }
+    else { hi = mid - 1; t.push({ at: 'hi', vars: v({ lo, hi, mid, 'a[mid]': A[mid] }), caption: 'Keep the left half.' }); }
+  }
+  return t;
+})();
+
+// soft-research merge(): one group per distinct candidate (skills/01-soft-research/scripts/merge.py)
+const MERGE = {
+  nodes: [
+    { id: 's', kind: 'start', label: 'merge(reports)' },
+    { id: 'd0', kind: 'decision', label: 'next candidate c?', note: 'Every candidate from every angle\'s report, in order.' },
+    { id: 'n', kind: 'process', label: 'normalise url + name', note: 'u = norm_url(c.url), ns = name_keys(c.name)' },
+    { id: 'd1', kind: 'decision', label: 'has url or name?' },
+    { id: 'd2', kind: 'decision', label: 'same url or name as a group?', note: 'Also counts as same: the same GitHub repo.' },
+    { id: 'j', kind: 'process', label: 'join that group', note: 'If c matches two groups, it bridges them: they fold into one.' },
+    { id: 'add', kind: 'process', label: 'add c\'s url, names, hit to g' },
+    { id: 'r', kind: 'process', label: 'rank groups', note: 'More angles agreeing first, then fit, then position.' },
+    { id: 'e', kind: 'end', label: 'ranked rows' },
+    { id: 'g', kind: 'process', label: 'new group' }
+  ],
+  edges: [
+    { from: 's', to: 'd0' },
+    { from: 'd0', to: 'n', label: 'True' }, { from: 'd0', to: 'r', label: 'False' },
+    { from: 'r', to: 'e' },
+    { from: 'n', to: 'd1' },
+    { from: 'd1', to: 'd2', label: 'True' }, { from: 'd1', to: 'd0', label: 'False' },
+    { from: 'd2', to: 'j', label: 'True' }, { from: 'd2', to: 'g', label: 'False' },
+    { from: 'j', to: 'add' }, { from: 'g', to: 'add' },
+    { from: 'add', to: 'd0' }
+  ]
+};
+
+// retry with exponential backoff (the usual HTTP client pattern)
+const RETRY = {
+  nodes: [
+    { id: 's', kind: 'start', label: 'call(request)' },
+    { id: 'i', kind: 'process', label: 'attempt = 1, delay = 1 s' },
+    { id: 'send', kind: 'io', label: 'send request' },
+    { id: 'd1', kind: 'decision', label: '2xx response?' },
+    { id: 'd2', kind: 'decision', label: 'retryable error?', note: 'Retryable: 429, 5xx, timeout. Any other 4xx means the request itself is wrong: retrying will not help.' },
+    { id: 'd3', kind: 'decision', label: 'attempt < 5?' },
+    { id: 'sl', kind: 'process', label: 'sleep delay + jitter', note: 'Jitter = small random extra, so many clients do not retry in lockstep.' },
+    { id: 'up', kind: 'process', label: 'attempt += 1, delay ×= 2', note: 'delay is capped at 30 s.' },
+    { id: 'ok', kind: 'end', label: 'return response' },
+    { id: 'er', kind: 'end', label: 'raise error', tone: 'err' },
+    { id: 'gu', kind: 'end', label: 'raise: gave up', tone: 'err' }
+  ],
+  edges: [
+    { from: 's', to: 'i' }, { from: 'i', to: 'send' }, { from: 'send', to: 'd1' },
+    { from: 'd1', to: 'd2', label: 'False' }, { from: 'd1', to: 'ok', label: 'True' },
+    { from: 'd2', to: 'd3', label: 'True' }, { from: 'd2', to: 'er', label: 'False' },
+    { from: 'd3', to: 'sl', label: 'True' }, { from: 'd3', to: 'gu', label: 'False' },
+    { from: 'sl', to: 'up' }, { from: 'up', to: 'send' }
+  ]
+};
+
+EX.stage('algo-flow', [
+  { name: "Banker's algorithm: request check (← → trace)", render: el => EX.algoFlow(el, BANKER, { trace: BANKER_TRACE }) },
+  { name: 'binary search for 23 (← → trace)', render: el => EX.algoFlow(el, BS, { trace: BS_TRACE }) },
+  { name: 'soft-research merge: join group or new group', render: el => EX.algoFlow(el, MERGE) },
+  { name: 'retry with exponential backoff', render: el => EX.algoFlow(el, RETRY) }
+]);
+</script>
+</body>
+</html>

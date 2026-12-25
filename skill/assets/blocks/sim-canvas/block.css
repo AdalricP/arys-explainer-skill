@@ -1,0 +1,18 @@
+.ex-sim-canvas { border: var(--hair); border-radius: var(--r); background: var(--panel); color: var(--text); font: var(--t-s)/1.5 var(--ui); }
+.ex-sim-cv { display: block; width: 100%; }
+.ex-sim-cv.pick { touch-action: none; }
+.ex-sim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s2) var(--s3); border-top: var(--hair); }
+.ex-sim-bar button { background: none; border: var(--hair); color: var(--text); border-radius: var(--r); padding: 3px 10px; cursor: pointer; font: var(--t-xs)/1.4 var(--ui); }
+.ex-sim-bar button:hover { color: var(--ink); border-color: var(--line2); }
+.ex-sim-bar button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ex-sim-p { display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--t-xs); color: var(--sub); }
+.ex-sim-p input { width: 110px; accent-color: var(--ink); margin: 0; }
+.ex-sim-p b { font: 500 var(--t-xs)/1 var(--mono); color: var(--ink); min-width: 3.2em; }
+.ex-sim-seg { display: inline-flex; }
+.ex-sim-seg button { border-radius: 0; margin-left: -1px; }
+.ex-sim-seg button:first-child { border-radius: var(--r) 0 0 var(--r); margin: 0; } .ex-sim-seg button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.ex-sim-table { overflow-x: auto; padding: 0 var(--s3); }
+.ex-sim-table table { border-collapse: collapse; font: var(--t-xs)/1.4 var(--mono); margin: var(--s2) 0; }
+.ex-sim-table th { font: 500 var(--t-xs)/1.4 var(--ui); color: var(--sub); text-align: left; padding: 0 var(--s5) 0 0; white-space: nowrap; }
+.ex-sim-table td { color: var(--ink); padding: 0 var(--s5) 0 0; white-space: nowrap; }
+.ex-sim-model { padding: 0 var(--s3) var(--s2); font: var(--t-xs)/1.5 var(--ui); color: var(--faint); }

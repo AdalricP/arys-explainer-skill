@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>split-compare</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="../onion-diff/block.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="../onion-diff/block.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const v0v1rows = { a: { name: 'explainer v0' }, b: { name: 'explainer v1' }, rows: [
+  { label: 'first step', a: 'always builds a page', b: 'bullets first, page only if asked' },
+  { label: 'gate', a: null, b: 'skip if temporary or checkable without the user' },
+  { label: 'Claude reads', a: 'SKILL.md + kit.js (~6.2k tokens)', b: 'INDEX.md + head -12 of picked blocks', note: 'kit.js ~6.2k, kit.css ~3.3k if read' },
+  { label: 'pieces', a: 'one kit.js doing 3 jobs', b: 'one folder per block' },
+  { label: 'modes', a: 'explain · compare · sign off', b: 'normal · compare' },
+  { label: 'answers go to', a: 'app inbox', b: 'Claude in this session (EX.send)' },
+  { label: 'look', a: 'blog theme', b: 'blog theme' }
+] };
+const softNovelRows = { a: { name: 'ARIS novelty-check' }, b: { name: 'soft-research' }, rows: [
+  { label: 'input', a: 'a research idea', b: 'a thing the user wants to build', mark: 'intent' },
+  { label: 'fan-out', a: '3–5 core claims, each searched', b: '4 angles, one subagent each', mark: 'same', note: 'both split the question and search each piece' },
+  { label: 'search', a: 'web search, many queries', b: 'web search, many queries' },
+  { label: 'judge', a: 'is it novel? (2nd model reviews)', b: 'does a tool already exist?', mark: 'intent' },
+  { label: 'output', a: 'verdict + closest prior work', b: 'ranked list + links', mark: 'intent' },
+  { label: 'intent', a: 'protect a paper claim', b: 'avoid building what exists', mark: 'intent' }
+] };
+const ammdmm = {
+  a: { name: 'AMM', nodes: [
+      { id: 'inc', label: 'phonon in' }, { id: 'z', label: 'Z = ρv each side', note: 'impedance mismatch sets the split' },
+      { id: 'face', label: 'interface', note: 'smooth: angle kept' },
+      { id: 'refl', label: 'reflected · mirror angle' }, { id: 'trans', label: 'transmitted · Snell angle' }],
+    edges: [{ from: 'inc', to: 'face', label: 'hits' }, { from: 'z', to: 'face', label: 'sets split' },
+      { from: 'face', to: 'refl', label: 'specular' }, { from: 'face', to: 'trans', label: 'refracts' }] },
+  b: { name: 'DMM', nodes: [
+      { id: 'inc', label: 'phonon in' }, { id: 'dos', label: 'density of states', note: 'more states on a side → more phonons go there' },
+      { id: 'face', label: 'interface', note: 'rough: direction forgotten' },
+      { id: 'refl', label: 'back-scattered · any angle' }, { id: 'trans', label: 'transmitted · any angle' }],
+    edges: [{ from: 'inc', to: 'face', label: 'hits' }, { from: 'dos', to: 'face', label: 'sets split' },
+      { from: 'face', to: 'refl', label: 'diffuse' }, { from: 'face', to: 'trans', label: 'diffuse' }] }
+};
+const veOurs = {
+  a: { name: 'visual-explainer', nodes: [
+      { id: 'req', label: 'request' }, { id: 'skill', label: 'SKILL.md + references' },
+      { id: 'src', label: 'write .src.html' }, { id: 'render', label: 'render.mjs checks' },
+      { id: 'page', label: 'page.html' }, { id: 'ask', label: 've-ask → reply' }],
+    edges: [{ from: 'req', to: 'skill', label: 'loads' }, { from: 'skill', to: 'src', label: 'writes' },
+      { from: 'src', to: 'render', label: 'renders' }, { from: 'render', to: 'page', label: 'outputs' }, { from: 'page', to: 'ask', label: 'picks' }] },
+  b: { name: 'ours', nodes: [
+      { id: 'req', label: 'request' }, { id: 'gate', label: 'gate: worth a page?' }, { id: 'skill', label: 'SKILL.md (short)' },
+      { id: 'index', label: 'blocks/INDEX.md' }, { id: 'copy', label: 'copy picked blocks' },
+      { id: 'page', label: 'page.html' }, { id: 'ask', label: 'EX.send → Claude' }],
+    edges: [{ from: 'req', to: 'gate', label: 'fires' }, { from: 'gate', to: 'skill', label: 'yes' }, { from: 'skill', to: 'index', label: 'reads' },
+      { from: 'index', to: 'copy', label: 'picks' }, { from: 'copy', to: 'page', label: 'builds' }, { from: 'page', to: 'ask', label: 'picks' }] }
+};
+EX.stage('split-compare', [
+  { name: 'v0 vs v1, rows', render: el => EX.splitCompare(el, v0v1rows) },
+  { name: 'only intent differs, rows', render: el => EX.splitCompare(el, softNovelRows) },
+  { name: 'AMM vs DMM, diagrams', render: el => EX.splitCompare(el, ammdmm) },
+  { name: 'visual-explainer vs ours, diagrams', render: el => EX.splitCompare(el, veOurs) }
+]);
+</script>
+</body>
+</html>

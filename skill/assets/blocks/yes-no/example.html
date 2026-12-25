@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yes-no</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.theme();
+EX.stage('yes-no', [
+  { name: 'sign-off, yes suggested', render: el => EX.yesNo(el, { id: 'pri-read_jsonl', q: 'Keep read_jsonl?', hint: 'seen 16× · reads a .jsonl file into a list', suggested: 'yes',
+    yes: { result: 'Stays in the store; Claude uses it everywhere.' }, no: { result: 'Dropped; the 16 sites keep their own copies.' } }) },
+  { name: 'no suggested, custom labels', render: el => EX.yesNo(el, { id: 'rerun', q: 'Re-run the 4 searchers?', hint: 'merge.py found only 2 candidates', suggested: 'no',
+    yes: { label: 'Re-run', result: 'Costs 4 more Sonnet calls; widens angles to "papers" and "forums".' }, no: { label: 'Ship now', result: 'Answer ships with 2 candidates and a note that coverage is thin.' } }) },
+  { name: '3 decisions, ← → to switch', render: el => EX.yesNo(el, [
+    { id: 'pri-append_jsonl', q: 'Keep append_jsonl?', hint: 'seen 14× · adds records to the end of a .jsonl file', suggested: 'yes',
+      yes: { result: 'Stays in the store; every run log appends the same way.' }, no: { result: 'Dropped; the 14 sites keep their own copies.' } },
+    { id: 'pri-slugify_text', q: 'Keep slugify_text?', hint: 'seen 4× · turns text into a file-safe name', suggested: 'yes',
+      yes: { result: 'Stays; run folders and topic files share one slug rule.' }, no: { result: 'Dropped; each script keeps its own slug code.' } },
+    { id: 'pri-fingerprint_text', q: 'Keep fingerprint_text?', hint: 'seen 5× · first N hex chars of the SHA-256', suggested: 'no',
+      yes: { result: 'Stays; IDs and cache keys get one length and one hash.' }, no: { result: 'Dropped; a one-liner, not worth a store entry.' } }
+  ]) }
+]);
+</script>
+</body>
+</html>

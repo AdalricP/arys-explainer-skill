@@ -1,0 +1,12 @@
+.ex-live-vars { border: var(--hair); border-radius: var(--r); background: var(--panel); padding: var(--s4); color: var(--text); }
+.ex-lv-text { font: var(--t-l)/1.9 var(--font); color: var(--ink); margin: 0 0 var(--s3); }
+.ex-lv-var, .ex-lv-out { font-family: var(--mono); font-size: .88em; white-space: nowrap; }
+.ex-lv-var { color: var(--hl); border-bottom: 2px dashed var(--hl); cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0 2px; border-radius: 2px; }
+.ex-lv-var:hover, .ex-lv-var:focus-visible, .ex-lv-var.drag { background: var(--hl-soft); outline: 0; }
+.ex-lv-out { color: var(--ink); font-weight: 500; border-bottom: 2px solid var(--ink); padding: 0 2px; }
+.ex-lv-tab { border-collapse: collapse; font: var(--t-xs)/1.4 var(--mono); margin: 0 0 var(--s3); }
+.ex-lv-tab th { font: 500 var(--t-xs)/1.4 var(--ui); color: var(--sub); text-align: left; padding: 2px var(--s4) 2px 0; }
+.ex-lv-tab td { padding: 2px var(--s4) 2px 0; color: var(--ink); }
+.ex-lv-tab td.k { font: var(--t-xs)/1.4 var(--ui); color: var(--sub); }
+.ex-lv-tab td.cmp { color: var(--sub); }
+.ex-lv-tab-wrap { overflow-x: auto; }

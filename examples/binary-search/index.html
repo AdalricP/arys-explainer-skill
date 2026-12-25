@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary search</title>
+<link rel="stylesheet" href="ex/theme.css"><link rel="stylesheet" href="ex/tldr.css"><link rel="stylesheet" href="ex/algo-flow.css"><link rel="stylesheet" href="ex/chat-button.css">
+<script src="ex/base.js"></script><script src="ex/tldr.js"></script><script src="ex/algo-flow.js"></script><script src="ex/chat-button.js"></script>
+<style>#row{display:flex;gap:6px;font:13px var(--ui);margin:24px 0}#row div{flex:1;border:1px solid var(--line);border-radius:4px;padding:8px 4px;text-align:center;color:var(--ink)}#row small{display:block;color:var(--sub);font:12px var(--mono)}#row .out{opacity:.3}#row .mid{border-color:var(--hl);background:var(--hl-soft)}</style></head>
+<body><main class="ex-page"><h1>Binary search</h1>
+<p class="ex-meta">Find 34 with ← →</p>
+<div id="top"></div><div id="row"></div><figure id="main"></figure></main>
+<script>
+EX.theme();
+EX.tldr(document.getElementById('top'),{answer:'Look at the *middle* then throw away the *wrong half* and repeat.',sub:'Only works because the list is sorted. 3 looks here instead of 5.'});
+const L=[3,8,12,21,34,47,60],row=document.getElementById('row');
+L.forEach((n,i)=>{const d=EX.el('div',null,String(n));d.append(EX.el('small',null,'['+i+']'));row.append(d)});
+const t=(at,lo,hi,mid,caption)=>({at,caption,vars:{lo,hi,mid:mid??'-'}});
+const TR=[t('s',0,6,null,'7 sorted numbers.'),t('c',0,6,null,'Still something left to check.'),t('m',0,6,3,'Middle is 21.'),t('q',0,6,3,'Not 34.'),t('l',0,6,3,'21 is too small so go right.'),t('r',4,6,null,'Throw away the left half.'),t('c',4,6,null,'Go again.'),t('m',4,6,5,'Middle is 47.'),t('q',4,6,5,'Not 34.'),t('l',4,6,5,'47 is too big so go left.'),t('h',4,4,null,'Throw away the right half.'),t('c',4,4,null,'One left.'),t('m',4,4,4,'Middle is 34.'),t('q',4,4,4,'That is it.'),t('f',4,4,4,'Found it. 3 looks.')];
+const paint=i=>{const v=TR[i].vars;[...row.children].forEach((d,k)=>{d.className=(k<v.lo||k>v.hi?'out':'')+(k===v.mid?' mid':'')})};
+EX.algoFlow(document.getElementById('main'),{nodes:[
+{id:'s',kind:'start',label:'sorted list'},{id:'c',kind:'decision',label:'anything left?'},{id:'m',kind:'process',label:'look at the middle'},{id:'q',kind:'decision',label:'is it the target?'},{id:'l',kind:'decision',label:'too small?'},{id:'r',kind:'process',label:'keep right half'},{id:'h',kind:'process',label:'keep left half'},{id:'f',kind:'end',label:'found'},{id:'n',kind:'end',label:'not in list'}],
+edges:[{from:'s',to:'c'},{from:'c',to:'m',label:'yes'},{from:'c',to:'n',label:'no'},{from:'m',to:'q'},{from:'q',to:'l',label:'no'},{from:'q',to:'f',label:'yes'},{from:'l',to:'r',label:'yes'},{from:'l',to:'h',label:'no'},{from:'r',to:'c'},{from:'h',to:'c'}]},{trace:TR,step:7,onStep:paint});
+paint(7);
+EX.chatButton(document.querySelector('main'));
+</script></body></html>

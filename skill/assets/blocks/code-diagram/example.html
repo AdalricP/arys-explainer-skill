@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code-diagram</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="../code/block.css">
+<link rel="stylesheet" href="../algo-flow/block.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="../code/block.js"></script>
+<script src="../algo-flow/block.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const MERGE = `reports = [r for r in (load_file(p) for p in files) if r]
+rows = merge(reports)
+
+# inside merge(): one group per distinct candidate
+for rep in reports:
+    for pos, c in enumerate(rep["candidates"]):
+        u, ns = norm_url(c["url"]), name_keys(c["name"])
+        match = [g for g in groups if same(g)]
+        g = match[0] if match else new_group()
+        g["hits"].append(dict(c, angle=rep["angle"], pos=pos))
+
+for g in groups:
+    angles = sorted({h["angle"] for h in g["hits"]})
+    key = (-len(angles), FIT_ORDER[best["fit"]], best_pos)
+out.sort(key=lambda r: r["_key"])
+
+checked = spot_check(rows, top_n)
+print(render_answer(question, rows))`;
+const MARKS = `def find_markers(lines):
+    markers = []
+    for line_index, line in enumerate(lines):
+        found = read_marker(line)
+        if not found:
+            continue
+        indent, body, is_old = found
+        written, call_args, var = parse_marker(body)
+        markers.append({"at": line_index, "written": written})
+    return markers
+
+def resolve_markers(markers, entries, language, warn):
+    resolved, errors = [], []
+    for marker in markers:
+        try:
+            name, is_fuzzy = resolve(marker["written"], entries)
+        except RuntimeError as error:
+            errors.append(error.args[0])
+            continue
+        if is_fuzzy:
+            warn("WARNING: '%s' → using '%s'" % (marker["written"], name))
+        resolved.append(dict(marker, name=name))
+    return resolved, errors`;
+const SEND = `EX.send = function (msg) {
+  const text = String(msg);
+  const done = () => EX.toast('Copied. Paste to Claude');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => EX.toast('Tell Claude: ' + text));
+  } else { EX.toast('Tell Claude: ' + text); }
+  document.dispatchEvent(new CustomEvent('ex:send', { detail: { text: text } }));
+};`;
+const GROUP = `def merge(reports):
+    groups = []
+    for rep in reports:
+        for pos, c in enumerate(rep.get("candidates") or []):
+            u, ns = norm_url(c.get("url")), name_keys(c.get("name"))
+            if not u and not ns:
+                continue
+            match = [g for g in groups if same(g)]
+            if match:
+                g = match[0]
+                for other in match[1:]:  # bridges two groups: fold
+                    g["hits"] += other["hits"]
+                    groups.remove(other)
+            else:
+                g = {"urls": set(), "names": set(), "hits": []}
+                groups.append(g)
+            g["hits"].append(hit)
+    return groups`;
+EX.stage('code-diagram', [
+  { name: 'merge.py: how candidates get ranked', render: el => EX.codeDiagram(el, { code: MERGE, lang: 'py', title: 'merge.py (trimmed)',
+      regions: [{ id: 'load', label: 'load', from: 1, to: 2 }, { id: 'group', label: 'group', from: 4, to: 10 }, { id: 'rank', label: 'rank', from: 12, to: 15 }, { id: 'check', label: 'check', from: 17, to: 18 }],
+      boxes: [{ id: 'raw', col: 0, row: 0, label: 'raw/*.json', sub: 'one file per angle' }, { id: 'a', col: 0, row: 1, label: 'load reports', sub: 'skip unreadable', region: 'load' },
+        { id: 'b', col: 0, row: 2, label: 'group duplicates', sub: 'same url or name', region: 'group' }, { id: 'c', col: 0, row: 3, label: 'rank groups', sub: 'agreement, fit, position', region: 'rank' },
+        { id: 'd', col: 0, row: 4, label: 'open top links', sub: '404 dropped', region: 'check' }, { id: 'e', col: 0, row: 5, label: 'answer.md' }],
+      arrows: [{ from: 'raw', to: 'a', label: 'reads' }, { from: 'a', to: 'b', label: 'reports' }, { from: 'b', to: 'c', label: 'groups' }, { from: 'c', to: 'd', label: 'ranked rows' }, { from: 'd', to: 'e', label: 'prints' }] }) },
+  { name: 'swap_in.py: marker to resolved primitive', render: el => EX.codeDiagram(el, { code: MARKS, lang: 'py', title: 'swap_in.py (trimmed)',
+      regions: [{ id: 'find', label: 'find', from: 1, to: 10 }, { id: 'res', label: 'resolve', from: 12, to: 19 }, { id: 'warn', label: 'warn', from: 20, to: 21 }],
+      boxes: [{ id: 'glue', col: 0, row: 0, label: 'glue file', sub: '#use name(args)' }, { id: 'f', col: 0, row: 1, label: 'find markers', sub: 'line by line', region: 'find' }, { id: 'idx', col: 1, row: 2, label: 'index.md', sub: 'primitive names' },
+        { id: 'r', col: 0, row: 2, label: 'resolve names', sub: 'exact or fuzzy', region: 'res' }, { id: 'w', col: 0, row: 3, label: 'warn on fuzzy', sub: "→ using 'name'", region: 'warn' }, { id: 'o', col: 1, row: 3, label: 'resolved list' }],
+      arrows: [{ from: 'glue', to: 'f', label: 'scans' }, { from: 'f', to: 'r', label: 'markers' }, { from: 'idx', to: 'r', label: 'matches' }, { from: 'r', to: 'w', label: 'if fuzzy' }, { from: 'r', to: 'o', label: 'returns' }] }) },
+  { name: 'EX.send: three outcomes', render: el => EX.codeDiagram(el, { code: SEND, lang: 'js', title: 'base/base.js',
+      regions: [{ id: 'txt', label: 'text', from: 2, to: 2 }, { id: 'clip', label: 'clipboard', from: 3, to: 5 }, { id: 'fb', label: 'fallback', from: 6, to: 6 }, { id: 'ev', label: 'event', from: 7, to: 7 }],
+      boxes: [{ id: 'm', col: 0, row: 0, label: 'msg', sub: 'from a block' }, { id: 't', col: 0, row: 1, label: 'make text', sub: 'String(msg)', region: 'txt' }, { id: 'c', col: 1, row: 1, label: 'clipboard write', sub: 'toast on success', region: 'clip' },
+        { id: 'f', col: 1, row: 2, label: 'show text', sub: 'toast "Tell Claude"', region: 'fb' }, { id: 'e', col: 0, row: 2, label: 'ex:send event', sub: 'page may listen', region: 'ev' }],
+      arrows: [{ from: 'm', to: 't', label: 'calls' }, { from: 't', to: 'c', label: 'tries' }, { from: 'c', to: 'f', label: 'if blocked' }, { from: 't', to: 'e', label: 'always' }] }) },
+  { name: 'merge.py grouping as an algorithm flowchart (diagram: algo)', render: el => EX.codeDiagram(el, { code: GROUP, lang: 'py', title: 'merge.py: merge() (trimmed)',
+      regions: [{ id: 'loop', label: 'loop', from: 3, to: 4 }, { id: 'norm', label: 'normalise', from: 5, to: 7 }, { id: 'match', label: 'match', from: 8, to: 8 },
+        { id: 'pick', label: 'pick group', from: 9, to: 16 }, { id: 'add', label: 'add', from: 17, to: 17 }],
+      nodes: [
+        { id: 's', kind: 'start', label: 'merge(reports)' },
+        { id: 'd0', kind: 'decision', label: 'next candidate c?', region: 'loop' },
+        { id: 'n', kind: 'process', label: 'normalise url + name', region: 'norm' },
+        { id: 'd1', kind: 'decision', label: 'has url or name?', region: 'norm' },
+        { id: 'd2', kind: 'decision', label: 'same url or name as a group?', region: 'match' },
+        { id: 'j', kind: 'process', label: 'join first match, fold the rest in', region: 'pick', note: 'c can match two groups at once: it bridges them, so they become one.' },
+        { id: 'add', kind: 'process', label: 'append c to g.hits', region: 'add' },
+        { id: 'e', kind: 'end', label: 'return groups' },
+        { id: 'g', kind: 'process', label: 'new group', region: 'pick' }],
+      edges: [{ from: 's', to: 'd0' }, { from: 'd0', to: 'n', label: 'True' }, { from: 'd0', to: 'e', label: 'False' }, { from: 'n', to: 'd1' },
+        { from: 'd1', to: 'd2', label: 'True' }, { from: 'd1', to: 'd0', label: 'False' },
+        { from: 'd2', to: 'j', label: 'True' }, { from: 'd2', to: 'g', label: 'False' },
+        { from: 'j', to: 'add' }, { from: 'g', to: 'add' }, { from: 'add', to: 'd0' }] }, { diagram: 'algo' }) }
+]);
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code-trace</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="../code/block.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="../code/block.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const HO = `import math
+
+def hoeffding_n(eps, delta, lo=0.0, hi=1.0):
+    if eps <= 0 or not 0 < delta < 1:
+        raise ValueError("bad eps/delta")
+    width = hi - lo
+    n = width ** 2 * math.log(2 / delta) / (2 * eps ** 2)
+    return math.ceil(n)`;
+const RK = `def rank(hits):
+    seen = {}
+    for angle, name in hits:
+        seen.setdefault(name, set()).add(angle)
+    order = sorted(seen, key=lambda n: -len(seen[n]))
+    return order`;
+const BS = `def bsearch(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1`;
+const hv = { eps: 0.05, delta: 0.05, lo: 0, hi: 1 };
+const HITS = 'web:pi  repo:aider  docs:pi  repo:pi';
+const A = [2, 5, 8, 12, 16, 23, 38];
+EX.stage('code-trace', [
+  { name: 'Hoeffding sample size', render: el => EX.codeTrace(el, { code: HO, lang: 'py', title: 'hoeffding_n(0.05, 0.05)', steps: [
+      { line: 3, vars: hv, note: 'Call hoeffding_n(0.05, 0.05): mean within ±0.05, 95% sure.' },
+      { line: 4, vars: hv, note: 'eps > 0 and 0 < delta < 1 both hold, so no error.' },
+      { line: 6, vars: { ...hv, width: 1 }, note: 'Values live in [0, 1], so the range is 1.' },
+      { line: 7, vars: { ...hv, width: 1, n: 737.78 }, note: 'ln(2 / 0.05) = 3.689, divided by 2·0.05² = 0.005, gives 737.78.' },
+      { line: 8, vars: { ...hv, width: 1, n: 737.78 }, note: 'Round up: 737 samples would not meet the bound.', out: '→ 738' }] }) },
+  { name: 'rank by agreement', render: el => EX.codeTrace(el, { code: RK, lang: 'py', title: 'rank(hits)', steps: [
+      { line: 1, vars: { hits: HITS }, note: 'Four hits: (angle:candidate).' },
+      { line: 2, vars: { hits: HITS, seen: '{}' }, note: 'seen maps candidate → set of angles that found it.' },
+      { line: 3, vars: { hits: HITS, seen: '{}', angle: 'web', name: 'pi' }, note: 'First hit: web found pi.' },
+      { line: 4, vars: { hits: HITS, seen: '{pi: {web}}', angle: 'web', name: 'pi' }, note: 'pi gets its first angle.' },
+      { line: 3, vars: { hits: HITS, seen: '{pi: {web}}', angle: 'repo', name: 'aider' }, note: 'repo found aider.' },
+      { line: 4, vars: { hits: HITS, seen: '{pi: {web}, aider: {repo}}', angle: 'repo', name: 'aider' } },
+      { line: 3, vars: { hits: HITS, seen: '{pi: {web}, aider: {repo}}', angle: 'docs', name: 'pi' }, note: 'docs found pi too.' },
+      { line: 4, vars: { hits: HITS, seen: '{pi: {web, docs}, aider: {repo}}', angle: 'docs', name: 'pi' }, note: 'Same candidate, so the set grows instead of a new entry.' },
+      { line: 3, vars: { hits: HITS, seen: '{pi: {web, docs}, aider: {repo}}', angle: 'repo', name: 'pi' } },
+      { line: 4, vars: { hits: HITS, seen: '{pi: {web, docs, repo}, aider: {repo}}', angle: 'repo', name: 'pi' }, note: 'pi: found from 3 angles, aider from 1.' },
+      { line: 5, vars: { hits: HITS, seen: '{pi: {web, docs, repo}, aider: {repo}}', order: '[pi, aider]' }, note: 'Sort key -len(...): pi = -3, aider = -1, so pi first.' },
+      { line: 6, vars: { hits: HITS, seen: '{pi: {web, docs, repo}, aider: {repo}}', order: '[pi, aider]' }, out: '→ [pi, aider]' }] }) },
+  { name: 'binary search', render: el => EX.codeTrace(el, { code: BS, lang: 'py', title: 'bsearch(a, 23)', steps: [
+      { line: 1, vars: { a: A, x: 23 }, note: 'Find 23 in a sorted list.' },
+      { line: 2, vars: { a: A, x: 23, lo: 0, hi: 6 }, at: { lo: 0, hi: 6 }, note: 'Search the whole list.' },
+      { line: 3, vars: { a: A, x: 23, lo: 0, hi: 6 }, at: { lo: 0, hi: 6 }, note: '0 ≤ 6: still something to search.' },
+      { line: 4, vars: { a: A, x: 23, lo: 0, hi: 6, mid: 3 }, at: { lo: 0, hi: 6, mid: 3 }, note: 'Look at the middle.' },
+      { line: 5, vars: { a: A, x: 23, lo: 0, hi: 6, mid: 3 }, at: { lo: 0, hi: 6, mid: 3 }, note: 'a[3] = 12, not 23.' },
+      { line: 7, vars: { a: A, x: 23, lo: 0, hi: 6, mid: 3 }, at: { lo: 0, hi: 6, mid: 3 }, note: '12 < 23: the answer is to the right.' },
+      { line: 8, vars: { a: A, x: 23, lo: 4, hi: 6, mid: 3 }, at: { lo: 4, hi: 6, mid: 3 }, note: 'Throw away everything up to the middle.' },
+      { line: 3, vars: { a: A, x: 23, lo: 4, hi: 6, mid: 3 }, at: { lo: 4, hi: 6, mid: 3 }, note: '4 ≤ 6: keep going.' },
+      { line: 4, vars: { a: A, x: 23, lo: 4, hi: 6, mid: 5 }, at: { lo: 4, hi: 6, mid: 5 }, note: 'New middle: (4 + 6) // 2 = 5.' },
+      { line: 5, vars: { a: A, x: 23, lo: 4, hi: 6, mid: 5 }, at: { lo: 4, hi: 6, mid: 5 }, note: 'a[5] = 23. Found.' },
+      { line: 6, vars: { a: A, x: 23, lo: 4, hi: 6, mid: 5 }, at: { lo: 4, hi: 6, mid: 5 }, out: '→ 5' }] }) }
+]);
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A vs B</title>
+<!-- paste the tags printed by: add_blocks.py <out_dir> compare-page chat-button tldr node-graph bullets (+ any block the rows use) -->
+<link rel="stylesheet" href="ex/theme.css">
+<link rel="stylesheet" href="ex/diff-verdict.css"><link rel="stylesheet" href="ex/onion-diff.css"><link rel="stylesheet" href="ex/compare-page.css">
+<link rel="stylesheet" href="ex/tldr.css"><link rel="stylesheet" href="ex/node-graph.css"><link rel="stylesheet" href="ex/bullets.css">
+<link rel="stylesheet" href="ex/chat-button.css">
+<script src="ex/base.js"></script>
+<script src="ex/diff-verdict.js"></script><script src="ex/onion-diff.js"></script><script src="ex/compare-page.js"></script>
+<script src="ex/tldr.js"></script><script src="ex/node-graph.js"></script><script src="ex/bullets.js"></script>
+<script src="ex/chat-button.js"></script>
+</head>
+<body>
+<main class="ex-page ex-wide">
+  <h1>A vs B</h1>
+  <p class="ex-meta">WHAT WE'RE DECIDING: one line, in the user's words (reuse theirs, or build ours?).</p>
+  <div id="cmp"></div>
+  <details class="ex-cost"><summary>what Claude read</summary>COST LINE</details>
+</main>
+<script>
+EX.theme();
+// Same rows on both sides, same order. A = theirs, B = ours. Only the rows that matter: intent, inputs, mechanism, output, cost.
+EX.comparePage(document.getElementById('cmp'), {
+  id: 'a-vs-b',
+  a: { name: 'THEIRS', intro: 'One short line if the user does not know this side yet (or a render fn).' },
+  b: { name: 'OURS' },
+  verdict: { aspects: [
+    { name: 'intent', a: 'what theirs is for', b: 'what ours is for' },
+    { name: 'mechanism', a: 'how it works', b: 'how it works' } ] },
+  rows: [
+    { title: 'Answer', mark: 'intent', a: el => EX.tldr(el, { answer: '…' }), b: el => EX.tldr(el, { answer: '…' }) },
+    // two nodeGraph cells → parts linked by node id, differing boxes marked, "onion skin" toggle for free
+    { title: 'How it runs', a: { block: 'nodeGraph', data: { nodes: [{ id: 'in', label: '…' }, { id: 'out', label: '…' }], edges: [{ from: 'in', to: 'out', label: 'verb' }] } },
+      b: { block: 'nodeGraph', data: { nodes: [{ id: 'in', label: '…' }, { id: 'out', label: '… ours' }], edges: [{ from: 'in', to: 'out', label: 'verb' }] } } },
+    // bullets: parts named in order; twins with different text get marked
+    { title: 'What you get back', a: { block: 'bullets', data: { items: [{ text: '…' }] }, parts: ['out'] }, b: { block: 'bullets', data: { items: [{ text: '…' }] }, parts: ['out'] } }
+  ]
+}, { buttons: true });
+EX.chatButton(document.querySelector('main'));
+</script>
+</body>
+</html>

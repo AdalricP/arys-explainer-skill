@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plot</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const lin = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+const logs = (a, b, n) => lin(Math.log10(a), Math.log10(b), n).map(v => Math.pow(10, v));
+EX.stage('plot', [
+  { name: 'transmission vs impedance ratio (log x)', render: el => {
+    const z = logs(0.05, 20, 60);
+    EX.plot(el, { xlog: true, xlabel: 'Z₂ / Z₁', ylabel: 'energy transmitted', ymin: 0, ymax: 1,
+      series: [{ name: 'AMM, normal incidence', x: z, y: z.map(r => 4 * r / ((1 + r) * (1 + r))), color: 1 },
+               { name: 'sample points', x: [0.25, 1, 4], y: [0.64, 1, 0.64], kind: 'scatter', color: 'hl', marker: 'diamond', big: true }] });
+  } },
+  { name: 'log-log scaling, two series', render: el => {
+    const L = logs(1, 1000, 40);
+    EX.plot(el, { xlog: true, ylog: true, xlabel: 'film thickness (nm)', ylabel: 'conductance (MW/m²K)',
+      series: [{ name: 'diffusive 1/L', x: L, y: L.map(l => 1400 / l), color: 1 },
+               { name: 'ballistic cap', x: L, y: L.map(() => 8), color: 4, dash: true, marker: 'square' },
+               { name: 'measured', x: [3, 10, 30, 100, 300], y: [6.1, 5.2, 3.9, 2.0, 0.9].map(v => v * 1), kind: 'scatter', color: 2, marker: 'triangle' }] });
+  } },
+  { name: 'lines + markers, linear', render: el => {
+    const T = lin(20, 300, 8);
+    EX.plot(el, { xlabel: 'temperature (K)', ylabel: 'κ (W/m K)',
+      series: [{ name: 'Si', x: T, y: T.map(t => 4200 / t), kind: 'both', color: 1, marker: 'circle' },
+               { name: 'Ge', x: T, y: T.map(t => 1700 / t), kind: 'both', color: 2, marker: 'square' },
+               { name: 'diamond', x: T, y: T.map(t => 9000 / t), kind: 'both', color: 3, marker: 'triangle' }] });
+  } },
+  { name: 'driven by a slider (update())', render: el => {
+    const wrap = EX.el('div'); el.append(wrap);
+    const lab = EX.el('label', 'ex-ui', 'damping '); const inp = EX.el('input'); inp.type = 'range'; inp.min = 0; inp.max = 1.5; inp.step = .05; inp.value = .3; inp.style.cssText = 'width:60%;vertical-align:middle;margin:0 0 12px 8px';
+    lab.append(inp); wrap.append(lab);
+    const box = EX.el('div'); wrap.append(box);
+    const t = lin(0, 10, 200);
+    const f = z => t.map(v => Math.exp(-z * v) * Math.cos(3 * v));
+    const p = EX.plot(box, { xlabel: 'time (s)', ylabel: 'x', ymin: -1, ymax: 1, series: [{ name: 'x(t)', x: t, y: f(.3), color: 4 }, { name: 'envelope', x: t, y: t.map(v => Math.exp(-.3 * v)), color: 5, dash: true }] });
+    inp.oninput = () => { const z = +inp.value; p.update({ series: [{ name: 'x(t)', x: t, y: f(z), color: 4 }, { name: 'envelope', x: t, y: t.map(v => Math.exp(-z * v)), color: 5, dash: true }] }); };
+  } }
+]);
+</script>
+</body>
+</html>

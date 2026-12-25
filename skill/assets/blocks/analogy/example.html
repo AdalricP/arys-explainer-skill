@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>analogy</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.stage('analogy', [
+  { name: 'light at a window / heat at an interface', render: el => EX.analogy(el, {
+      left: 'Light at a window', right: 'Heat at an interface',
+      pairs: [
+        { a: 'Light wave', b: 'Phonon (lattice vibration)', note: 'Both are waves carrying energy.' },
+        { a: 'Window glass', b: 'Boundary between materials', note: 'Where the medium changes.' },
+        { a: 'Part passes, part reflects', b: 'Part transmits, part reflects', note: 'The split depends on how different the two sides are.' },
+        { a: 'Smooth glass: mirror bounce', b: 'Rough boundary: diffuse scattering', breaks: true, note: 'A window reflects in one direction. A rough interface scatters phonons everywhere, so the simple window picture under-counts the loss.' }] }) },
+  { name: 'short', render: el => EX.analogy(el, {
+      left: 'Water in pipes', right: 'Current in wire',
+      pairs: [{ a: 'Pressure', b: 'Voltage' }, { a: 'Flow rate', b: 'Current' }, { a: 'Narrow pipe', b: 'Resistor' }, { a: 'Pipe can leak out', b: 'Wire cannot leak', breaks: true, note: 'Charge stays in the wire; water can escape through a hole.' }] })}
+]);
+</script>
+</body>
+</html>

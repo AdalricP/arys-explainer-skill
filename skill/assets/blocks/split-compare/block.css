@@ -1,0 +1,44 @@
+/* split-compare: two aligned panes; A = --c1, B = --hl, intent = --warn. Narrow: one pane + sticky switch. Tokens only. */
+.ex-split-compare { container-type: inline-size; font: var(--t-s)/1.5 var(--ui); color: var(--text); }
+.ex-split-compare-sum { font: 600 var(--t-s)/1.4 var(--ui); color: var(--ink); margin-bottom: var(--s3); }
+.ex-split-compare-head { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); position: sticky; top: 0; z-index: 2; background: var(--bg); padding: var(--s1) 0; }
+.ex-split-compare-head .side { display: flex; align-items: center; gap: 8px; background: none; border: 0; border-bottom: var(--hair); padding: 6px 0; font: 600 var(--t-s)/1.2 var(--ui); color: var(--ink); cursor: default; text-align: left; }
+.ex-split-compare i { font: 700 10px/14px var(--ui); font-style: normal; display: inline-block; min-width: 16px; height: 14px; padding: 0 3px; text-align: center; border-radius: 2px; color: var(--bg); }
+.ex-split-compare .side.a i { background: var(--c1); }
+.ex-split-compare .side.b i { background: var(--hl); }
+
+/* rows mode: one grid so rows stay aligned across panes */
+.ex-split-compare-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s4); }
+.ex-split-compare .cell { position: relative; padding: var(--s2) var(--s5) var(--s2) var(--s2); border-bottom: var(--hair); cursor: pointer; transition: background var(--fast); }
+.ex-split-compare .cell .lab { font: 500 var(--t-xs)/1.3 var(--ui); color: var(--sub); margin-bottom: 2px; }
+.ex-split-compare .cell .val { color: var(--ink); }
+.ex-split-compare .cell.m-same .val { color: var(--sub); }
+.ex-split-compare .cell.m-differs { background: var(--hl-soft); }
+.ex-split-compare .cell.m-intent { background: var(--warn-soft); }
+.ex-split-compare .cell .tag { position: absolute; top: var(--s2); right: var(--s2); }
+.ex-split-compare .cell.m-differs .tag { background: var(--hl); }
+.ex-split-compare .cell.m-intent .tag { background: var(--warn); }
+.ex-split-compare .cell.miss .val { color: var(--faint); }
+.ex-split-compare .cell.miss { background: none; outline: 1px dashed var(--line2); outline-offset: -3px; }
+.ex-split-compare .cell.on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* graph mode */
+.ex-split-compare-panes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.ex-split-compare .pane { overflow-x: auto; padding: var(--s2) 0; }
+.ex-split-compare .pane + .pane { border-left: var(--hair); padding-left: var(--s4); }
+.ex-split-compare .pane svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+
+.ex-split-compare-info { min-height: 3em; margin-top: var(--s2); padding: var(--s2) 0; border-top: var(--hair); }
+.ex-split-compare-info b { color: var(--ink); font-weight: 600; }
+.ex-split-compare-info .mute { color: var(--sub); }
+
+/* phone: one pane at a time, sticky A/B switch */
+@container (max-width: 619px) {
+  .ex-split-compare-head { gap: 0; border: var(--hair); border-radius: var(--r); padding: 0; margin-bottom: var(--s2); }
+  .ex-split-compare-head .side { justify-content: center; border: 0; padding: 9px; cursor: pointer; color: var(--sub); font-weight: 500; }
+  .ex-split-compare-head .side[aria-pressed="true"] { background: var(--soft2); color: var(--ink); font-weight: 600; }
+  .ex-split-compare-rows, .ex-split-compare-panes { grid-template-columns: 1fr; }
+  .ex-split-compare .pane + .pane { border-left: 0; padding-left: 0; }
+  .ex-split-compare[data-show="a"] .cb, .ex-split-compare[data-show="a"] .pb,
+  .ex-split-compare[data-show="b"] .ca, .ex-split-compare[data-show="b"] .pa { display: none; }
+}

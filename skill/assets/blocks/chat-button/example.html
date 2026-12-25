@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chat-button</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+<style>
+  /* stand-in page content so the button has something to point at */
+  .demo { font: var(--t)/1.6 var(--font); color: var(--text); }
+  .demo h1 { margin-bottom: var(--s3); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; font: var(--t-s)/1.3 var(--ui); margin: var(--s4) 0; }
+  .demo-row [data-ex-part] { border: var(--hair); border-radius: var(--r); padding: var(--s2) var(--s3); background: var(--panel); color: var(--ink); }
+  .demo-row i { color: var(--sub); font-style: normal; font-size: var(--t-xs); }
+</style>
+</head>
+<body>
+<script>
+function page(slot, title, html) {
+  const d = EX.el('div', 'demo');
+  d.innerHTML = '<h1>' + title + '</h1>' + html;
+  slot.append(d);
+  return d;
+}
+const pipeline = '<p>Each night the scheduler <b>pulls new posts</b>, the ranker scores them, and the top ten go out as one email.</p>' +
+  '<div class="demo-row"><span data-ex-part="scheduler (cron, 02:00)">scheduler</span><i>pulls →</i>' +
+  '<span data-ex-part="ranker (cosine vs. your reads)">ranker</span><i>top 10 →</i><span data-ex-part="mailer">mailer</span></div>';
+
+EX.stage('chat-button', [
+  { name: 'closed', render: el => {
+      page(el, 'How the digest picks posts', pipeline);
+      EX.chatButton(el);
+  } },
+  { name: 'open, nothing picked', render: el => {
+      page(el, 'Why AMM beats DMM on the cold set', '<p>The paired run keeps the same seed, data split and epochs; only the mixing rule changes. AMM wins on 7 of 9 regions; the two losses are the smallest regions.</p>');
+      EX.chatButton(el).open();
+  } },
+  { name: 'a conversation', render: el => {
+      page(el, 'How the digest picks posts', pipeline);
+      EX.chatButton(el, { messages: [
+        { role: 'user', text: 'why does the ranker need my old reads at all?' },
+        { role: 'claude', text: 'Because it has no idea what you like otherwise.\n\n- It turns your **last 30 opened titles** into vectors\n- A new post that sits close to any of them scores high\n- The top 10 go in the email\n\nSo your reads are the taste profile.', notes: ['Add one line under "ranker" saying it compares new posts to your last 30 reads'] },
+        { role: 'user', text: 'what does the cutoff look like in code?' },
+        { role: 'claude', text: 'One comparison, roughly:\n\n```\nkeep = cos(post, read) > 0.31\n```\n\nThe `0.31` was tuned on two weeks of clicks (a guess from the page, not checked).' }
+      ] }).open();
+  } },
+  { name: 'clicked a part', render: el => {
+      const d = page(el, 'How the digest picks posts', pipeline);
+      const c = EX.chatButton(el);
+      c.pick(d.querySelector('[data-ex-part^="ranker"]'));
+      c.open();
+  } },
+  { name: 'selected text', render: el => {
+      page(el, 'Debye vs. real spectrum', '<p>Below 40 K the Debye curve <b>undershoots the measured heat capacity by about 12%</b>, because the real phonon spectrum has a soft optical branch the Debye model leaves out.</p>');
+      const c = EX.chatButton(el);
+      c.select('undershoots the measured heat capacity by about 12%');
+      c.open();
+  } },
+  { name: 'part + long selection', render: el => {
+      const d = page(el, 'How the digest picks posts', pipeline + '<p>The ranker embeds every post title and the last 30 titles you opened, then keeps posts whose cosine similarity to any of them is above 0.31, which was tuned on two weeks of clicks.</p>');
+      const c = EX.chatButton(el);
+      c.pick(d.querySelector('[data-ex-part="mailer"]'));
+      c.select('The ranker embeds every post title and the last 30 titles you opened, then keeps posts whose cosine similarity to any of them is above 0.31, which was tuned on two weeks of clicks.');
+      c.open();
+      el.querySelector && document.querySelector('.ex-chat-input') && (document.querySelector('.ex-chat-input').value = 'why 0.31 and not just top-10 by score?');
+  } }
+]);
+</script>
+</body>
+</html>

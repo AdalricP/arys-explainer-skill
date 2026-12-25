@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinds of Solids</title>
+<style>
+  :root{--bg:#0f1220;--card:#191e33;--ink:#e8eaf6;--mute:#9aa3c7;--accent:#ffb347}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+  main{max-width:920px;margin:auto;padding:24px 16px 60px}
+  h1{margin-bottom:4px} h2{margin-top:36px}
+  .mute{color:var(--mute)}
+  .card{background:var(--card);border-radius:14px;padding:18px;margin-top:16px}
+  button{background:transparent;color:var(--ink);border:1px solid #47507a;border-radius:20px;padding:8px 16px;margin:0 6px 8px 0;cursor:pointer;font:inherit}
+  button.on{background:var(--accent);border-color:var(--accent);color:#1a1200;font-weight:600}
+  .views{display:flex;flex-wrap:wrap;gap:16px}
+  figure{margin:0;flex:1 1 300px;text-align:center}
+  canvas{width:100%;max-width:420px;aspect-ratio:1;background:#080a14;border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{border-bottom:1px solid #303859;padding:8px;text-align:left;vertical-align:top}
+  .scroll{overflow-x:auto}
+  svg{width:100%;height:auto} svg text{fill:var(--mute);font-size:13px}
+  details{margin-top:10px} summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <h1>What kinds of solids are there?</h1>
+  <p class="mute">Solids can be sorted by <b>how far the orderly arrangement of their atoms extends</b>.</p>
+
+  <div class="card">
+    <div id="tabs">
+      <button data-t="single">Single crystal</button>
+      <button data-t="poly">Polycrystalline</button>
+      <button data-t="amorphous">Amorphous</button>
+    </div>
+    <div id="controls">
+      <label id="grainBox">Number of grains: <b id="gv">8</b>
+        <input type="range" id="grains" min="2" max="40" value="8"></label>
+      <button id="new">New sample</button>
+    </div>
+    <div class="views">
+      <figure><canvas id="atoms" width="420" height="420" aria-label="Atom arrangement"></canvas>
+        <figcaption>Atom arrangement</figcaption></figure>
+      <figure><canvas id="diff" width="420" height="420" aria-label="Diffraction pattern"></canvas>
+        <figcaption>Diffraction pattern (central beam blocked)</figcaption></figure>
+    </div>
+    <h3 id="title"></h3>
+    <p id="text"></p>
+    <p class="mute">This is a 2D model. The pattern is calculated from the dots shown on the left.</p>
+  </div>
+
+  <h2>Side by side</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th></th><th>Single crystal</th><th>Polycrystalline</th><th>Amorphous</th></tr>
+      <tr><th>Order</th><td>Long-range, one orientation throughout</td><td>Long-range within each grain only</td><td>Short-range only</td></tr>
+      <tr><th>Grain boundaries</th><td>None (ideally)</td><td>Many</td><td>No grains</td></tr>
+      <tr><th>Properties with direction</th><td>Often differ (anisotropic)</td><td>Average out if grains are randomly oriented</td><td>Usually the same (isotropic)</td></tr>
+      <tr><th>On heating</th><td>Sharp melting point</td><td>Fairly sharp melting point</td><td>Softens gradually</td></tr>
+      <tr><th>Diffraction</th><td>Sharp spots</td><td>Rings made of spots</td><td>Broad, diffuse halos</td></tr>
+      <tr><th>Examples</th><td>Silicon wafers, sapphire, diamond gemstones, some turbine blades</td><td>Most metals (steel, copper), most ceramics</td><td>Window glass, obsidian, polystyrene cups</td></tr>
+    </table>
+  </div>
+
+  <h2>How they form</h2>
+  <div class="card">
+    <p>Cooling rate is a major factor when a liquid solidifies.</p>
+    <svg viewBox="0 0 600 260" role="img" aria-label="Volume versus temperature for a crystal and a glass">
+      <path d="M60 20V220H570" fill="none" stroke="#66709c"/>
+      <path d="M540 40L360 110" stroke="#e8eaf6" stroke-width="3" fill="none"/>
+      <path d="M360 110V170L90 205" stroke="#6ec6ff" stroke-width="3" fill="none"/>
+      <path d="M360 110L230 160L90 178" stroke="#ffb347" stroke-width="3" fill="none"/>
+      <text x="470" y="50">liquid</text>
+      <text x="95" y="222" dy="-4">crystal</text>
+      <text x="95" y="168">glass (amorphous)</text>
+      <text x="368" y="145">freezing at Tm</text>
+      <text x="205" y="145">Tg</text>
+      <text x="260" y="248">Temperature →</text>
+      <text transform="translate(35 170) rotate(-90)">Volume →</text>
+    </svg>
+    <ul>
+      <li><b>Very slow, controlled growth from one seed</b> gives a single crystal (e.g. the Czochralski process for silicon).</li>
+      <li><b>Ordinary cooling</b> starts crystals in many places. They grow until they collide, giving a polycrystal.</li>
+      <li><b>Cooling too fast for atoms to organise</b> gives a glass. How fast is "too fast" depends greatly on the material.</li>
+    </ul>
+  </div>
+
+  <h2>Beyond the three</h2>
+  <div class="card">
+    <p><b>Semicrystalline</b> solids, such as polyethylene, mix crystalline and amorphous regions. <b>Quasicrystals</b> have long-range order that never repeats periodically.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <div class="card">
+    <details><summary>A diffraction image shows sharp concentric rings. What is the sample?</summary><p>Polycrystalline, with many randomly oriented grains.</p></details>
+    <details><summary>Does amorphous mean completely random?</summary><p>No. Neighbouring atoms still keep fairly regular distances and bonding. The order fades over a few atomic spacings.</p></details>
+    <details><summary>Do old windows prove that glass flows at room temperature?</summary><p>No. Uneven thickness comes from old manufacturing methods. Any flow at room temperature is far too slow to cause it.</p></details>
+  </div>
+</main>
+<script>
+const info={
+ single:["Single crystal","One repeating lattice runs unbroken through the whole sample. Every region has the same orientation, so the waves scattered by the atoms reinforce only in specific directions, producing sharp spots."],
+ poly:["Polycrystalline","Many small crystals (grains), each ordered but rotated differently. Colours mark the grains, and the mismatched zones between them are grain boundaries. Add grains and watch the spots fill in towards rings."],
+ amorphous:["Amorphous","No repeating lattice. Atoms keep a typical distance from their neighbours but have no order over long distances, so the pattern shows only blurry halos."]
+};
+const A=1,R=13,$=id=>document.getElementById(id);
+let type="single";
+
+function makeAtoms(){
+  const pts=[],inside=(x,y)=>x*x+y*y<R*R;
+  if(type==="amorphous"){
+    for(let i=0;i<60000;i++){
+      const x=(Math.random()*2-1)*R,y=(Math.random()*2-1)*R;
+      if(inside(x,y)&&pts.every(p=>(p.x-x)**2+(p.y-y)**2>.72))pts.push({x,y,g:0});
+    }
+    return pts;
+  }
+  const n=type==="single"?1:+$("grains").value;
+  const seeds=Array.from({length:n},()=>{
+    const r=R*Math.sqrt(Math.random()),t=Math.random()*2*Math.PI;
+    return {x:r*Math.cos(t),y:r*Math.sin(t),a:Math.random()*Math.PI/3};
+  });
+  const nearest=(x,y)=>{
+    let b=0,d=1e9;
+    seeds.forEach((s,i)=>{const e=(s.x-x)**2+(s.y-y)**2;if(e<d){d=e;b=i}});
+    return b;
+  };
+  seeds.forEach((s,g)=>{
+    const c=Math.cos(s.a),q=Math.sin(s.a);
+    for(let i=-45;i<=45;i++)for(let j=-32;j<=32;j++){
+      const u=A*(i+j/2),v=A*j*Math.sqrt(3)/2;
+      const x=s.x+c*u-q*v,y=s.y+q*u+c*v;
+      if(inside(x,y)&&nearest(x,y)===g&&pts.every(p=>(p.x-x)**2+(p.y-y)**2>.55))pts.push({x,y,g});
+    }
+  });
+  return pts;
+}
+
+function drawAtoms(pts){
+  const c=$("atoms").getContext("2d"),k=200/R;
+  c.clearRect(0,0,420,420);
+  for(const p of pts){
+    c.fillStyle=type==="poly"?`hsl(${(p.g*137.5)%360} 75% 65%)`:type==="single"?"#6ec6ff":"#ffb347";
+    c.beginPath();c.arc(210+p.x*k,210-p.y*k,.4*k,0,7);c.fill();
+  }
+}
+
+function drawDiffraction(pts){
+  const N=141,h=70,Q=16,I=new Float64Array(N*N);
+  const w=pts.map(p=>Math.cos(Math.PI/2*Math.min(1,Math.hypot(p.x,p.y)/R))**2);
+  let max=0;
+  for(let n=0;n<=(N*N-1)/2;n++){
+    const qx=(n%N-h)*Q/h,qy=(Math.floor(n/N)-h)*Q/h,q=Math.hypot(qx,qy);
+    if(q<2.5||q>Q)continue;
+    let re=0,im=0;
+    for(let i=0;i<pts.length;i++){
+      const f=qx*pts[i].x+qy*pts[i].y;
+      re+=w[i]*Math.cos(f);im+=w[i]*Math.sin(f);
+    }
+    const v=re*re+im*im;
+    I[n]=I[N*N-1-n]=v;max=Math.max(max,v);
+  }
+  const small=document.createElement("canvas");small.width=small.height=N;
+  const s=small.getContext("2d"),img=s.createImageData(N,N);
+  I.forEach((v,n)=>{
+    const t=Math.pow(v/max,.45);
+    img.data.set([255*Math.min(1,t*1.8),255*Math.min(1,t*1.2),255*Math.min(1,t*.9+.05),255],n*4);
+  });
+  s.putImageData(img,0,0);
+  $("diff").getContext("2d").drawImage(small,0,0,420,420);
+}
+
+function update(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===type));
+  $("grainBox").style.display=type==="poly"?"":"none";
+  $("gv").textContent=$("grains").value;
+  [$("title").textContent,$("text").textContent]=info[type];
+  const pts=makeAtoms();
+  drawAtoms(pts);drawDiffraction(pts);
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{type=b.dataset.t;update()});
+$("new").onclick=update;
+$("grains").oninput=()=>$("gv").textContent=$("grains").value;
+$("grains").onchange=update;
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>concept-map</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const WHY = { tall: 1.75,
+  clusters: [{ id: 'chips', label: 'Chips' }, { id: 'energy', label: 'Energy' }, { id: 'eras', label: 'History' }, { id: 'supply', label: 'Supply' }],
+  nodes: [
+    { id: 'm', label: 'Materials science', core: true, x: 50, y: 50, m: [8, 34], note: 'The bottleneck under everything below.' },
+    { id: 'semi', label: 'Semiconductors', cluster: 'chips', x: 8, y: 10, m: [25, 6], note: 'Chips only work if the crystal is nearly perfect.' },
+    { id: 'tr', label: 'Smaller transistors', cluster: 'chips', x: 38, y: 24, m: [75, 14] },
+    { id: 'bat', label: 'Batteries', cluster: 'energy', x: 66, y: 22, m: [12, 60] },
+    { id: 'sol', label: 'Solar cells', cluster: 'energy', x: 94, y: 10, m: [62, 64] },
+    { id: 'era', label: 'Eras named by materials', cluster: 'eras', x: 6, y: 84, m: [85, 32], note: 'Stone, bronze, iron, silicon: we label ages by what we could make.' },
+    { id: 'si', label: 'Silicon age', cluster: 'eras', x: 38, y: 74, m: [85, 46] },
+    { id: 'min', label: 'Critical minerals', cluster: 'supply', x: 66, y: 80, m: [30, 84], note: 'Cobalt, lithium, gallium: needed, and hard to get.' },
+    { id: 'few', label: 'Few suppliers', cluster: 'supply', x: 94, y: 92, m: [75, 94] }],
+  links: [
+    { from: 'm', to: 'semi', label: 'limits' }, { from: 'semi', to: 'tr', label: 'needs purer' },
+    { from: 'm', to: 'bat', label: 'limits' }, { from: 'm', to: 'sol', label: 'limits' },
+    { from: 'bat', to: 'min', label: 'consume' }, { from: 'sol', to: 'min', label: 'consume' },
+    { from: 'min', to: 'few', label: 'held by' }, { from: 'm', to: 'era', label: 'names' }, { from: 'era', to: 'si', label: 'latest' }] };
+EX.stage('concept-map', [
+  { name: 'why materials science is the bottleneck', render: el => EX.conceptMap(el, WHY) },
+  { name: 'small social-science map', render: el => EX.conceptMap(el, { tall: 1.3,
+      clusters: [{ id: 'a', label: 'Individuals' }, { id: 'b', label: 'Structure' }],
+      nodes: [
+        { id: 'n', label: 'Social norms', core: true, x: 50, y: 50, m: [50, 50] },
+        { id: 'b', label: 'Beliefs', cluster: 'a', x: 8, y: 14, m: [8, 12] }, { id: 'i', label: 'Incentives', cluster: 'a', x: 8, y: 86, m: [8, 88] },
+        { id: 'in', label: 'Institutions', cluster: 'b', x: 92, y: 14, m: [92, 12] }, { id: 'l', label: 'Laws', cluster: 'b', x: 92, y: 86, m: [92, 88] }],
+      links: [{ from: 'b', to: 'n', label: 'shape' }, { from: 'i', to: 'n', label: 'reinforce' }, { from: 'n', to: 'in', label: 'harden into' }, { from: 'in', to: 'l', label: 'write' }] }) }
+]);
+</script>
+</body>
+</html>

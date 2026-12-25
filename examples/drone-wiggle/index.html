@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone wiggle</title>
+<link rel="stylesheet" href="ex/theme.css"><link rel="stylesheet" href="ex/sim-canvas.css"><link rel="stylesheet" href="ex/chat-button.css">
+<script src="ex/base.js"></script><script src="ex/sim-canvas.js"></script><script src="ex/chat-button.js"></script><script src="figure.js"></script></head>
+<body><main class="ex-page"><h1>Drone wiggle</h1>
+<p>A drone with one camera needs pictures from different spots to see depth. Flying straight only moves it one way. So it flies in a wave.</p>
+<p style="text-align:center"><var>y</var>(<var>t</var>) = <var>A</var> sin <var>ωt</var></p>
+<p><var>A</var> is how wide it swings and <var>ω</var> is how quickly. The wave has 3 rules.</p>
+<ol>
+  <li>Never go backwards.</li>
+  <li>Cover every tile fully.</li>
+  <li>Cover each tile only once.</li>
+</ol>
+<figure id="main"></figure></main>
+<script>
+EX.theme();
+wiggle(document.getElementById('main'));
+EX.chatButton(document.querySelector('main'));
+</script></body></html>

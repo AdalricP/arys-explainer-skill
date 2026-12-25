@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compare-table</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.stage('compare-table', [
+  { name: 'explainer bases', render: el => EX.compareTable(el, {
+    id: 'explainer-base', pick: 'blocks', why: 'borrow visual-explainer craft, keep our look and small reads',
+    options: [
+      { id: 've', name: 'visual-explainer', sub: 'fork, MIT' },
+      { id: 'wt', name: 'walkthrough', sub: 'no licence file' },
+      { id: 'idyll', name: 'Idyll', sub: 'markup → page' },
+      { id: 'blocks', name: 'our blocks', sub: 'v1' }],
+    rows: [
+      { name: 'can copy code', cells: [{ v: 'yes, MIT', q: 'best' }, { v: 'ideas only', q: 'bad', note: 'checked via GitHub API, 12 Dec' }, { v: 'yes', q: 'guess' }, { v: 'ours', q: 'best' }] },
+      { name: 'Claude reads per page', cells: ['SKILL.md ~2k tok + refs', null, null, { v: 'INDEX + 12-line heads', q: 'best' }] },
+      { name: 'own day/night look', cells: [{ v: 'own registers', q: 'bad' }, null, { v: 'no', q: 'bad' }, { v: 'light + dark', q: 'best' }] },
+      { name: 'onion-skin compare', cells: ['side by side only', null, 'no', { v: 'yes', q: 'best' }] },
+      { name: 'answers to Claude', cells: [{ v: 've-ask → reply / MCP', q: 'best' }, null, 'no', { v: 'EX.send (clipboard for now)', q: 'guess' }] }] }, { buttons: true }) },
+  { name: 'phonon interface models', render: el => EX.compareTable(el, {
+    options: [
+      { id: 'amm', name: 'AMM', sub: 'acoustic mismatch' },
+      { id: 'dmm', name: 'DMM', sub: 'diffuse mismatch' },
+      { id: 'agf', name: 'AGF', sub: 'atomistic Green’s fn' },
+      { id: 'md', name: 'NEMD', sub: 'molecular dynamics' }],
+    rows: [
+      { name: 'interface it assumes', cells: ['perfectly smooth', 'fully rough', 'real atoms', 'real atoms'] },
+      { name: 'phonon direction', cells: ['kept (specular)', 'forgotten (diffuse)', 'from atoms', 'from atoms'] },
+      { name: 'needs', cells: [{ v: 'Z = ρv each side', q: 'best' }, { v: 'density of states', q: 'best' }, 'force constants', 'interatomic potential'] },
+      { name: 'cost', cells: [{ v: 'seconds', q: 'best' }, { v: 'seconds', q: 'best' }, { v: 'hours', q: 'guess' }, { v: 'days', q: 'guess' }] },
+      { name: 'inelastic scattering', cells: [{ v: 'no', q: 'bad' }, { v: 'no', q: 'bad' }, { v: 'no (harmonic)', q: 'bad' }, { v: 'yes', q: 'best' }] }] }) },
+  { name: 'Search skills', render: el => EX.compareTable(el, {
+    id: 'search-skill', pick: 'soft', why: 'the question is “does a tool exist?”',
+    options: [
+      { id: 'soft', name: 'soft-research' },
+      { id: 'lit', name: 'lit-check' },
+      { id: 'hard', name: 'hard-research', sub: 'draft' },
+      { id: 'nov', name: 'ARIS novelty-check' }],
+    rows: [
+      { name: 'asks', cells: ['does X already exist?', 'has this claim been done?', 'best answer to one big question', 'is this idea novel?'] },
+      { name: 'how', cells: ['4 Sonnet searchers, one round', 'fresh subagents, then a verdict', 'reads every paper, stepped models', 'search per claim + 2nd model'] },
+      { name: 'out', cells: [{ v: 'ranked list + links', q: 'best' }, 'verdict', 'paperset, linked ideas', 'verdict + closest work'] },
+      { name: 'time', cells: [{ v: 'minutes', q: 'best' }, { v: 'minutes', q: 'guess' }, { v: 'hours', q: 'guess' }, { v: 'tens of minutes', q: 'guess' }] }] }, { buttons: true }) }
+]);
+</script>
+</body>
+</html>

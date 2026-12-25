@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>file-map</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const repo = { name: 'my-skills', role: 'all the skills, one folder each', children: [
+  { name: 'skills', role: 'every skill, numbered', children: [
+    { name: '05-primitives', role: 'reusable tools, use or build', children: [
+      { name: 'SKILL.md', role: 'when to fire, what to do', hot: true }, { name: 'INDEX.md', role: 'one line per primitive' },
+      { name: 'scripts', role: 'sign_off.py and helpers', children: [{ name: 'sign_off.py', role: 'you approve, then it is added' }] }, { name: 'tests', role: 'one test per primitive' } ] },
+    { name: '08-explanation', role: 'builds explainer pages', children: [
+      { name: 'SKILL.md', role: 'gate: when to explain', hot: true }, { name: 'base', role: 'tokens + EX helpers', children: [{ name: 'theme.css', role: 'day and night colours' }, { name: 'base.js', role: 'EX.send, EX.stage, theme' }] },
+      { name: 'blocks', role: 'one folder per diagram type', children: [{ name: 'node-graph', role: 'boxes and arrows' }, { name: 'sequence', role: 'who calls whom' }] },
+      { name: 'scripts', role: 'shot.py screenshots blocks' } ] },
+    { name: 'soft-research', role: 'quick search, 4 angles', children: [{ name: 'SKILL.md', role: 'the 4 searcher prompts' }, { name: 'merge.py', role: 'ranks by agreement', hot: true }] } ] },
+  { name: 'notes', role: 'rough ideas and logs' }, { name: 'README.md', role: 'what is here' } ] };
+EX.stage('file-map', [
+  { name: 'tree, 2 levels', render: el => EX.fileMap(el, repo) },
+  { name: 'tree, all open', render: el => { const r = EX.fileMap(el, repo); r.api.expand(true); } },
+  { name: 'boxes', render: el => EX.fileMap(el, repo, { view: 'boxes', open: 3 }) }
+]);
+</script>
+</body>
+</html>

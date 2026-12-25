@@ -1,0 +1,80 @@
+/* compare-page: two explainer pages side by side, A = --c1, B = --hl; differs = --hl, intent = --warn, + = only on this side. Tokens only. */
+.ex-compare-page { container-type: inline-size; font: var(--t-s)/1.5 var(--ui); color: var(--text); }
+.ex-compare-page .cp-verdict { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-top: var(--s2); }
+.ex-compare-page .cp-verdict .ex-diff-verdict-top { margin-bottom: var(--s2); }
+.ex-compare-page .cp-verdict .ex-diff-verdict-det { min-height: 0; padding: 6px 0 0; }
+.ex-compare-page.cp-stuck .cp-verdict:not(:hover) .ex-diff-verdict-det { display: none; }
+.ex-compare-page .cp-heads { position: sticky; top: var(--cp-vh, 0); z-index: 3; background: var(--bg); display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s5); border-bottom: 1px solid var(--line2); }
+.ex-compare-page .cp-side { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 10px 0 8px; font: 600 var(--t)/1.2 var(--ui); color: var(--ink); text-align: left; cursor: default; }
+.ex-compare-page .cp-ab { font: 700 10px/14px var(--ui); font-style: normal; min-width: 16px; height: 14px; padding: 0 3px; text-align: center; border-radius: 2px; color: var(--bg); }
+.ex-compare-page .cp-side.a .cp-ab { background: var(--c1); }
+.ex-compare-page .cp-side.b .cp-ab { background: var(--hl); }
+
+.ex-compare-page .cp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s5); }
+.ex-compare-page .cp-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: var(--s5); padding: 6px var(--s2); border-bottom: var(--hair); background: var(--soft); border-radius: var(--r) var(--r) 0 0; }
+.ex-compare-page .cp-head.m-differs { background: var(--hl-soft); }
+.ex-compare-page .cp-head.m-intent { background: var(--warn-soft); }
+.ex-compare-page .cp-head.cp-intro { background: none; border-bottom-style: dashed; }
+.ex-compare-page .cp-title { font: 600 var(--t)/1.3 var(--ui); color: var(--ink); }
+.ex-compare-page .cp-say { flex: 1 1 160px; min-width: 0; font-size: var(--t-xs); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-compare-page .cp-say.live { color: var(--ink); }
+.ex-compare-page .cp-head .mk { flex: none; width: 16px; height: 16px; }
+.ex-compare-page .mk .o { fill: none; stroke: var(--sub); stroke-width: 1.5; }
+.ex-compare-page .mk .l { stroke: var(--sub); stroke-width: 1.5; }
+.ex-compare-page .mk.intent .o { stroke: var(--warn); }
+.ex-compare-page .mk.intent .f { fill: var(--warn); }
+.ex-compare-page .mk.differs .f { fill: var(--hl); }
+.ex-compare-page .mk.differs .k { stroke: var(--bg); stroke-width: 1.5; }
+.ex-compare-page .cp-seg { display: inline-flex; border: var(--hair); border-radius: var(--r); overflow: hidden; margin-left: auto; }
+.ex-compare-page .cp-seg button { background: var(--panel); border: 0; padding: 4px 9px; font: 500 var(--t-xs)/1.2 var(--ui); color: var(--sub); cursor: pointer; }
+.ex-compare-page .cp-seg button + button { border-left: var(--hair); }
+.ex-compare-page .cp-seg button[aria-pressed="true"] { background: var(--soft2); color: var(--ink); font-weight: 600; }
+
+.ex-compare-page .cp-cell { min-width: 0; padding: var(--s3) 0 0; }
+.ex-compare-page .cp-cell.cb { border-left: var(--hair); margin-left: calc(-1 * var(--s5) / 2); padding-left: calc(var(--s5) / 2); }
+.ex-compare-page .cp-text { margin: 0; font: var(--t)/1.6 var(--font); color: var(--text); }
+.ex-compare-page .cp-none { color: var(--faint); font-size: var(--t-s); padding: var(--s3); outline: 1px dashed var(--line2); outline-offset: -2px; border-radius: var(--r); }
+.ex-compare-page :is(.cp-head, .cp-cell, .cp-onion) { scroll-margin-top: calc(var(--cp-vh, 0px) + 56px); }
+.ex-compare-page .cp-onion { grid-column: 1 / -1; display: none; padding-top: var(--s3); }
+.ex-compare-page .cp-onion.cp-ov { display: block; }
+.ex-compare-page .cp-cell.cp-ov { display: none !important; }
+.ex-compare-page .cp-head.cp-ov { border-bottom-style: dashed; }
+
+/* parts: differing ones marked on both sides (tint + glyph), hover lights the twin */
+.ex-compare-page [data-cp-glyph] { position: relative; }
+.ex-compare-page .cp-part.cp-m-differs:not(g), .ex-compare-page .cp-part.cp-m-only:not(g) { background: var(--hl-soft); box-shadow: inset 0 0 0 1px var(--hl-soft); }
+.ex-compare-page .cp-part.cp-m-intent:not(g) { background: var(--warn-soft); }
+.ex-compare-page [data-cp-glyph]::after { content: attr(data-cp-glyph); position: absolute; top: 2px; right: 4px; font: 700 11px/1 var(--ui); color: var(--hl); }
+.ex-compare-page .cp-m-intent[data-cp-glyph]::after { color: var(--warn); }
+.ex-compare-page .cp-part:not(g) { border-radius: var(--r); transition: box-shadow var(--fast); }
+.ex-compare-page li.cp-part, .ex-compare-page p.cp-part, .ex-compare-page div.cp-part { padding-right: 18px; }
+.ex-compare-page .cp-part.cp-on:not(g) { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.ex-compare-page g.cp-m-differs rect, .ex-compare-page g.cp-m-only rect { stroke: var(--hl); stroke-width: 1.75; }
+.ex-compare-page g.cp-m-only rect { stroke-dasharray: 5 3; }
+.ex-compare-page g.cp-m-intent rect { stroke: var(--warn); stroke-width: 1.75; }
+.ex-compare-page g.ng-edge.cp-m-only path, .ex-compare-page g.ng-edge.cp-m-differs path { stroke: var(--hl); stroke-dasharray: 5 3; }
+.ex-compare-page g.ng-edge.cp-m-differs text, .ex-compare-page g.ng-edge.cp-m-only text { fill: var(--hl); }
+.ex-compare-page .cp-glyph { font: 700 11px var(--ui); fill: var(--hl); pointer-events: none; }
+.ex-compare-page g.cp-m-intent .cp-glyph { fill: var(--warn); }
+.ex-compare-page g.cp-on rect { stroke: var(--ink); stroke-width: 2.5; }
+.ex-compare-page g.ng-edge.cp-on path { stroke: var(--ink); stroke-width: 2.25; }
+
+/* any other SVG part (a drawn figure): labels turn --hl / --warn + glyph; hover thickens strokes */
+.ex-compare-page g.cp-part:not(.ng-node):not(.ng-edge) { cursor: pointer; }
+.ex-compare-page g.cp-m-differs:not(.ng-node):not(.ng-edge) text, .ex-compare-page g.cp-m-only:not(.ng-node):not(.ng-edge) text { fill: var(--hl); }
+.ex-compare-page g.cp-m-intent:not(.ng-node):not(.ng-edge) text { fill: var(--warn); }
+.ex-compare-page g.cp-on:not(.ng-node):not(.ng-edge) text { text-decoration: underline; text-underline-offset: 3px; }
+.ex-compare-page g.cp-on:not(.ng-node):not(.ng-edge) :is(line, path) { stroke-width: 3.5; }
+
+/* phone: one side at a time, sticky A/B switch; verdict scrolls away */
+@container (max-width: 619px) {
+  .ex-compare-page .cp-verdict { position: static; }
+  .ex-compare-page .cp-heads { top: 0; grid-template-columns: 1fr 1fr; column-gap: 0; border: var(--hair); border-radius: var(--r); margin-top: var(--s2); }
+  .ex-compare-page .cp-side { justify-content: center; padding: 9px; cursor: pointer; color: var(--sub); font-weight: 500; font-size: var(--t-s); }
+  .ex-compare-page .cp-side[aria-pressed="true"] { background: var(--soft2); color: var(--ink); font-weight: 600; }
+  .ex-compare-page .cp-grid { grid-template-columns: minmax(0, 1fr); }
+  .ex-compare-page .cp-cell.cb { border-left: 0; margin-left: 0; padding-left: 0; }
+  .ex-compare-page[data-show="a"] .cp-cell.cb, .ex-compare-page[data-show="b"] .cp-cell.ca { display: none; }
+  .ex-compare-page .cp-cell.cp-empty { display: none; }
+  .ex-compare-page .cp-say { flex-basis: 100%; order: 3; white-space: normal; }
+}

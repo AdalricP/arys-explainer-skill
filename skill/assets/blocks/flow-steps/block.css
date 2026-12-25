@@ -1,0 +1,24 @@
+.ex-flow-steps { font: var(--t-s)/1.5 var(--ui); color: var(--text); outline: none; }
+.ex-flow-steps .fs-scroll { overflow-x: auto; border: var(--hair); border-radius: var(--r); background: var(--bg); }
+.ex-flow-steps svg { display: block; margin: 0 auto; max-width: none; font-family: var(--ui); }
+.ex-flow-steps .fs-node { cursor: pointer; transition: opacity var(--med) var(--ease); }
+.ex-flow-steps .fs-node rect { fill: var(--panel); stroke-width: 1.25; transition: stroke var(--med), fill var(--med); }
+.ex-flow-steps .fs-node.todo { opacity: .42; } .ex-flow-steps .fs-node.todo rect { stroke: var(--line2); stroke-dasharray: 4 3; }
+.ex-flow-steps .fs-node.done rect { stroke: var(--ink); }
+.ex-flow-steps .fs-node.cur rect { stroke: var(--hl); stroke-width: 2.25; fill: var(--hl-soft); }
+.ex-flow-steps .fs-l { font-size: 13px; font-weight: 600; fill: var(--ink); } .ex-flow-steps .fs-s { font-size: 11px; fill: var(--sub); }
+.ex-flow-steps .fs-count rect { fill: var(--ink); stroke: none; } .ex-flow-steps .fs-count text { font: 500 11px var(--mono); fill: var(--bg); }
+.ex-flow-steps .todo .fs-count { opacity: 0; } .ex-flow-steps .fs-count { transition: opacity var(--med); }
+.ex-flow-steps .fs-edge path { fill: none; stroke-width: 1.5; transition: stroke var(--med); }
+.ex-flow-steps .fs-edge.todo path { stroke: var(--line2); stroke-dasharray: 3 4; } .ex-flow-steps .fs-edge.todo text { fill: var(--faint); }
+.ex-flow-steps .fs-edge.done path { stroke: var(--ink); } .ex-flow-steps .fs-edge.done text { fill: var(--sub); }
+.ex-flow-steps .fs-edge.cur path { stroke: var(--hl); stroke-width: 2.25; stroke-dasharray: 7 5; animation: fs-run .9s linear infinite; }
+.ex-flow-steps .fs-edge.cur text { fill: var(--hl); font-weight: 600; }
+.ex-flow-steps .fs-edge text { font: 600 12px var(--mono); stroke: var(--bg); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+@keyframes fs-run { to { stroke-dashoffset: -12; } }
+.ex-flow-steps .fs-ah.todo { fill: var(--line2); } .ex-flow-steps .fs-ah.done { fill: var(--ink); } .ex-flow-steps .fs-ah.cur { fill: var(--hl); }
+.ex-flow-steps .fs-bar { display: flex; gap: var(--s2); align-items: center; padding: var(--s3) 0 var(--s2); }
+.ex-flow-steps .fs-btn { background: none; border: var(--hair); border-color: var(--line2); color: var(--sub); border-radius: var(--r); padding: 3px 12px; font: 500 12px/20px var(--ui); cursor: pointer; }
+.ex-flow-steps .fs-btn:hover:not(:disabled) { color: var(--ink); border-color: var(--ink); } .ex-flow-steps .fs-btn:disabled { opacity: .35; cursor: default; }
+.ex-flow-steps .fs-num { font: 12px var(--mono); color: var(--sub); min-width: 4.5em; text-align: center; }
+.ex-flow-steps .fs-cap { font-size: var(--t); color: var(--ink); min-height: 3em; }

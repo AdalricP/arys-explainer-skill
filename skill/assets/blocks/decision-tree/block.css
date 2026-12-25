@@ -1,0 +1,35 @@
+.ex-decision-tree { font: var(--t-s)/1.5 var(--ui); color: var(--text); }
+.ex-decision-tree .dt-node { display: flex; align-items: flex-start; gap: 0; }
+.ex-decision-tree .dt-q { flex: 0 0 190px; padding: var(--s3) var(--s4); border: 1.5px solid var(--ink); border-radius: var(--r); background: var(--panel); margin-top: 4px; position: relative; }
+.ex-decision-tree .dt-q::after { content: ""; position: absolute; left: 100%; top: 50%; width: 22px; border-top: var(--hair); border-color: var(--line2); }
+.ex-decision-tree .dt-qt { font-size: var(--t); font-weight: 600; color: var(--ink); line-height: 1.35; }
+.ex-decision-tree .dt-hint { color: var(--sub); font-size: var(--t-xs); margin-top: var(--s1); }
+.ex-decision-tree .dt-choices { flex: 1; min-width: 0; margin-left: 22px; border-left: 1px solid var(--line2); padding-left: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.ex-decision-tree .dt-choice { position: relative; margin-left: 22px; padding: var(--s2) var(--s3); border: var(--hair); border-radius: var(--r); background: var(--panel); transition: border-color var(--fast), background var(--fast); }
+.ex-decision-tree .dt-choice::before { content: ""; position: absolute; right: 100%; top: 22px; width: 22px; border-top: 1px solid var(--line2); }
+.ex-decision-tree .dt-choice:hover { border-color: var(--line2); }
+.ex-decision-tree .dt-choice.sug { border-color: var(--line2); }
+.ex-decision-tree .dt-choice.picked { border-color: var(--hl); background: var(--hl-soft); }
+.ex-decision-tree .dt-head { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; min-height: 28px; }
+.ex-decision-tree .dt-label { font-weight: 600; color: var(--ink); font-size: var(--t); }
+.ex-decision-tree .dt-sug { font-size: 11px; color: var(--hl); border: 1px solid var(--hl); border-radius: var(--r); padding: 0 5px; line-height: 17px; }
+.ex-decision-tree .dt-tag { font: 11.5px/17px var(--mono); color: var(--sub); background: var(--soft); border-radius: var(--r); padding: 0 6px; }
+.ex-decision-tree .dt-sp { flex: 1; }
+.ex-decision-tree .dt-pick { background: none; border: var(--hair); border-color: var(--line2); color: var(--sub); border-radius: var(--r); padding: 2px 10px; font: 500 12px/20px var(--ui); cursor: pointer; }
+.ex-decision-tree .dt-pick:hover { color: var(--ink); border-color: var(--ink); }
+.ex-decision-tree .dt-pick.done { color: var(--bg); background: var(--hl); border-color: var(--hl); }
+.ex-decision-tree .dt-result { display: flex; gap: var(--s2); color: var(--text); font-size: var(--t-s); }
+.ex-decision-tree .dt-arrow { color: var(--faint); font-family: var(--mono); }
+.ex-decision-tree .dt-then { display: block; margin-top: var(--s2); background: none; border: 0; padding: 2px 0; color: var(--sub); font: 500 12px/1.4 var(--ui); cursor: pointer; text-align: left; }
+.ex-decision-tree .dt-then:hover { color: var(--ink); }
+.ex-decision-tree .dt-sub { display: none; margin-top: var(--s3); }
+.ex-decision-tree .open > .dt-sub { display: block; }
+.ex-decision-tree .dt-sub .dt-q { flex-basis: 160px; }
+@media (max-width: 640px) {
+  .ex-decision-tree .dt-node { flex-direction: column; }
+  .ex-decision-tree .dt-q, .ex-decision-tree .dt-sub .dt-q { flex: none; align-self: stretch; margin-bottom: var(--s2); }
+  .ex-decision-tree .dt-q::after { left: 22px; top: 100%; width: 0; height: 8px; border-top: 0; border-left: 1px solid var(--line2); }
+  .ex-decision-tree .dt-choices { margin-left: 8px; }
+  .ex-decision-tree .dt-choice { margin-left: 14px; }
+  .ex-decision-tree .dt-choice::before { width: 14px; }
+}

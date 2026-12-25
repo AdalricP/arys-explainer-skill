@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bullets</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+function box(el, labels) {
+  const s = EX.svg('svg', { viewBox: '0 0 320 60', width: 320, style: 'max-width:100%;height:auto' });
+  labels.forEach((t, i) => {
+    const x = 4 + i * 108;
+    s.append(EX.svg('rect', { x, y: 12, width: 96, height: 36, rx: 3, fill: EX.css('--panel'), stroke: EX.css('--line2') }));
+    const tx = EX.svg('text', { x: x + 48, y: 34, 'text-anchor': 'middle', 'font-size': 11, fill: EX.css('--ink'), 'font-family': 'sans-serif' }); tx.textContent = t; s.append(tx);
+    if (i < labels.length - 1) s.append(EX.svg('path', { d: 'M' + (x + 98) + ' 30h8m-3-3l3 3-3 3', fill: 'none', stroke: EX.css('--sub') }));
+  });
+  el.append(s);
+}
+EX.stage('bullets', [
+  { name: 'primitives skill', render: el => {
+      const r = EX.bullets(el, { title: 'The primitives skill', items: [
+        { text: 'A **primitive** is one small tool that does _one_ job.' },
+        { text: 'It is built, then ==tested on real data==.', show: d => box(d, ['build', 'test real data', 'ready']), label: 'show flow' },
+        { text: 'Only **you** can mark it signed off.', show: d => box(d, ['agent says done', 'you check', 'signed off']) },
+        { text: 'No sign-off, no reuse.' }] });
+      r.api.open(1); return r; } },
+  { name: 'all closed, one at a time', render: el => EX.bullets(el, { title: 'Why heat gets stuck at a boundary', items: [
+      { text: 'Heat is carried by **vibrations** (phonons).' },
+      { text: 'At a boundary some vibrations ==reflect==.', show: d => box(d, ['crystal A', 'boundary', 'crystal B']) },
+      { text: 'Rough surfaces scatter them _diffusely_.', show: d => box(d, ['smooth', 'rough', 'scatter']) },
+      { text: 'Result: a temperature **jump** at the boundary.' }] }, { one: true }) }
+]);
+</script>
+</body>
+</html>

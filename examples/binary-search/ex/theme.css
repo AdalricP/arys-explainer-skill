@@ -1,0 +1,91 @@
+/* Explainer base theme. Day = light (white, slate ink, one red accent, Caslon prose).
+   Night = dark (#111, grey text, near-white headings). Toggle sets <html data-theme="light|dark">;
+   with no attribute it follows the OS. Blocks use ONLY these tokens, never raw colours. */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --panel: #ffffff; --soft: #f5f6f8; --soft2: #eceef1;
+  --ink: #222428; --text: #30353a; --sub: #666d75; --faint: #a3aab2;
+  --line: #dde1e6; --line2: #c6ccd3;
+  --acc: #8a0303; --acc-soft: rgba(138,3,3,.08);          /* emphasis, the one accent */
+  --hl: #8a0303; --hl-soft: rgba(138,3,3,.10);            /* highlight / "this differs" */
+  --ok: #2f6b45; --ok-soft: #e9f1ec; --warn: #8a6d1f; --warn-soft: #f6f0de;
+  /* categorical, muted, for groups / series (never colour alone: pair with shape or label) */
+  --c1: #2f5d8a; --c2: #2f6b45; --c3: #8a6d1f; --c4: #8a0303; --c5: #5b6470;
+  --c1-soft: #e7eef5; --c2-soft: #e9f1ec; --c3-soft: #f6f0de; --c4-soft: #f6e6e6; --c5-soft: #eceef1;
+  --font: "Libre Caslon Text", "Big Caslon", Georgia, serif;           /* prose */
+  --ui: "Plus Jakarta Sans", -apple-system, "Segoe UI", sans-serif;     /* labels, headings */
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;             /* code, numbers */
+  --t-xs: 12px; --t-s: 13px; --t: 15px; --t-l: 18px; --t-xl: 24px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
+  --r: 4px; --hair: 1px solid var(--line);
+  --fast: 140ms; --med: 280ms; --ease: cubic-bezier(.2,.8,.2,1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111111; --panel: #161616; --soft: #1b1b1b; --soft2: #222222;
+  --ink: #ededed; --text: #c4c4c4; --sub: #a0a0a0; --faint: #5c5c5c;
+  --line: #2a2a2a; --line2: #3a3a3a;
+  --acc: #ededed; --acc-soft: rgba(255,255,255,.07);
+  --hl: #e0675f; --hl-soft: rgba(224,103,95,.14);
+  --ok: #7cc79a; --ok-soft: rgba(124,199,154,.12); --warn: #d9b85c; --warn-soft: rgba(217,184,92,.12);
+  --c1: #7fa8d1; --c2: #7cc79a; --c3: #d9b85c; --c4: #e0675f; --c5: #9aa3ad;
+  --c1-soft: rgba(127,168,209,.13); --c2-soft: rgba(124,199,154,.12); --c3-soft: rgba(217,184,92,.12); --c4-soft: rgba(224,103,95,.13); --c5-soft: rgba(154,163,173,.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111111; --panel: #161616; --soft: #1b1b1b; --soft2: #222222;
+    --ink: #ededed; --text: #c4c4c4; --sub: #a0a0a0; --faint: #5c5c5c;
+    --line: #2a2a2a; --line2: #3a3a3a;
+    --acc: #ededed; --acc-soft: rgba(255,255,255,.07);
+    --hl: #e0675f; --hl-soft: rgba(224,103,95,.14);
+    --ok: #7cc79a; --ok-soft: rgba(124,199,154,.12); --warn: #d9b85c; --warn-soft: rgba(217,184,92,.12);
+    --c1: #7fa8d1; --c2: #7cc79a; --c3: #d9b85c; --c4: #e0675f; --c5: #9aa3ad;
+    --c1-soft: rgba(127,168,209,.13); --c2-soft: rgba(124,199,154,.12); --c3-soft: rgba(217,184,92,.12); --c4-soft: rgba(224,103,95,.13); --c5-soft: rgba(154,163,173,.12);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--t)/1.6 var(--font); }
+h1, h2, h3, h4, button, label, .ex-ui { font-family: var(--ui); color: var(--ink); }
+h1 { font-size: var(--t-xl); font-weight: 600; letter-spacing: -.02em; margin: 0 0 var(--s2); }
+h2 { font-size: var(--t-l); font-weight: 600; letter-spacing: -.01em; margin: var(--s6) 0 var(--s3); }
+h3 { font-size: var(--t); font-weight: 600; margin: var(--s5) 0 var(--s2); }
+p { margin: 0 0 var(--s4); }
+a { color: inherit; text-underline-offset: 2px; }
+a:hover { color: var(--acc); }
+code, pre, kbd { font-family: var(--mono); font-size: .9em; }
+::selection { background: var(--hl-soft); }
+
+/* page shell for real explainers */
+.ex-page { max-width: 880px; margin: 0 auto; padding: var(--s6) var(--s4) 96px; }
+.ex-wide { max-width: 1180px; }
+.ex-meta { font: var(--t-s)/1.5 var(--ui); color: var(--sub); margin: 0 0 var(--s5); }
+figure { margin: var(--s5) 0; }
+figcaption { font: var(--t-s)/1.5 var(--ui); color: var(--sub); margin-top: var(--s2); }
+
+/* viewer stage: one block alone, centred, blank page */
+.ex-stage { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 56px var(--s4) 72px; }
+.ex-stage > .ex-slot { width: min(100%, 900px); }
+.ex-stage-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: var(--s3); align-items: center; justify-content: center; padding: var(--s2); font: var(--t-xs)/1 var(--ui); color: var(--sub); }
+.ex-stage-bar button { background: none; border: var(--hair); color: var(--sub); border-radius: var(--r); padding: 4px 8px; cursor: pointer; font: var(--t-xs)/1 var(--ui); }
+.ex-stage-bar button:hover { color: var(--ink); border-color: var(--line2); }
+.ex-stage-title { position: fixed; top: var(--s3); left: var(--s4); font: var(--t-xs)/1.4 var(--ui); color: var(--faint); }
+
+/* day/night toggle, bottom right */
+.ex-theme { position: fixed; right: var(--s3); bottom: var(--s3); z-index: 100; background: var(--panel); color: var(--sub); border: var(--hair); border-radius: var(--r); padding: 4px 10px; font: var(--t-xs)/1.4 var(--ui); cursor: pointer; }
+.ex-theme:hover { color: var(--ink); border-color: var(--line2); }
+
+/* toast (EX.send feedback) */
+.ex-toast { position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); background: var(--ink); color: var(--bg); font: var(--t-xs)/1.4 var(--ui); padding: 6px 12px; border-radius: var(--r); opacity: 0; transition: opacity var(--med) var(--ease); pointer-events: none; z-index: 200; }
+.ex-toast.on { opacity: 1; }
+
+/* "what Claude read" line, collapsed by default */
+.ex-cost { font: var(--t-xs)/1.5 var(--ui); color: var(--faint); margin-top: var(--s6); }
+.ex-cost summary { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 520px) { .ex-stage-bar { justify-content: flex-start; padding-left: var(--s3); padding-right: 72px; } }

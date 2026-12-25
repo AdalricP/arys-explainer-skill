@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sequence</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const soft = {
+  actors: [{ id: 'u', label: 'You' }, { id: 'c', label: 'Claude', sub: 'main session' }, { id: 's', label: 'Searcher', sub: 'Sonnet ×4' }, { id: 'm', label: 'merge.py' }],
+  messages: [
+    { from: 'u', to: 'c', label: 'does X exist?', note: 'You ask in plain words.' },
+    { from: 'c', to: 's', label: 'search: direct / repos / community / local', note: 'Claude starts 4 searchers in parallel, one angle each.' },
+    { from: 's', to: 's', label: 'web + GitHub + grep', note: 'Each searcher works alone; none sees the others.' },
+    { from: 's', to: 'c', label: '4 candidate lists', kind: 'return' },
+    { from: 'c', to: 'm', label: 'merge(lists)', note: 'Claude hands the lists to the script, not another model.' },
+    { from: 'm', to: 'c', label: 'ranked by agreement', kind: 'return' },
+    { from: 'c', to: 'u', label: 'top 5 + links', kind: 'return' }
+  ]
+};
+const prim = {
+  actors: [{ id: 'u', label: 'You' }, { id: 'c', label: 'Claude' }, { id: 'p', label: 'use-primitive' }, { id: 'b', label: 'build-primitive' }, { id: 'sg', label: 'sign-off' }],
+  messages: [
+    { from: 'u', to: 'c', label: 'I need a PDF text extractor' }, { from: 'c', to: 'p', label: 'look up' },
+    { from: 'p', to: 'c', label: 'no match in INDEX', kind: 'return' }, { from: 'c', to: 'b', label: 'build one' },
+    { from: 'b', to: 'sg', label: 'finished + tests' }, { from: 'sg', to: 'u', label: 'approve?' }, { from: 'u', to: 'sg', label: 'yes', kind: 'return' },
+    { from: 'sg', to: 'p', label: 'add to INDEX' }
+  ]
+};
+EX.stage('sequence', [
+  { name: 'soft-research, step 2', render: el => EX.sequence(el, soft, { step: 1 }) },
+  { name: 'soft-research, all', render: el => EX.sequence(el, soft, { steps: false }) },
+  { name: 'primitives hand-off, step 7', render: el => EX.sequence(el, prim, { step: 6 }) }
+]);
+</script>
+</body>
+</html>

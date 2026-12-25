@@ -1,0 +1,24 @@
+.ex-labelled-figure { font-family: var(--ui); }
+.ex-labelled-figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ex-labelled-figure text { font-family: var(--ui); fill: var(--ink); }
+.ex-lf-s { fill: var(--soft); stroke: var(--sub); stroke-width: 1.5; transition: fill var(--fast), stroke var(--fast); }
+.ex-lf-l { fill: none; stroke: var(--sub); stroke-width: 2; stroke-linecap: round; transition: stroke var(--fast); }
+.ex-lf-s.on { fill: var(--hl-soft); stroke: var(--hl); stroke-width: 2.5; }
+.ex-lf-l.on { stroke: var(--hl); stroke-width: 3; }
+.ex-lf-dot { fill: var(--sub); }
+.ex-lf-lead { stroke: var(--line2); stroke-width: 1.2; fill: none; }
+.ex-lf-lbl { cursor: pointer; }
+.ex-lf-lbl text { font-size: 13px; font-weight: 500; }
+.ex-lf-lbl.on text { font-weight: 700; fill: var(--hl); }
+.ex-lf-lbl.on .ex-lf-lead { stroke: var(--hl); stroke-width: 2; }
+.ex-lf-lbl.on .ex-lf-dot { fill: var(--hl); }
+.ex-lf-mark { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+.ex-lf-marknum { font-size: 14px; font-weight: 700; text-anchor: middle; }
+.ex-lf-mk.on .ex-lf-mark { fill: var(--hl); stroke: var(--hl); }
+.ex-lf-mk.on .ex-lf-marknum { fill: var(--bg); }
+.ex-labelled-figure-list { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px var(--s3); }
+.ex-labelled-figure-list li { display: flex; gap: var(--s2); align-items: baseline; padding: 6px 4px; min-height: 36px; font: 500 var(--t-s)/1.3 var(--ui); color: var(--ink); cursor: pointer; border-radius: var(--r); }
+.ex-labelled-figure-list li b { font: 600 var(--t-xs)/1 var(--mono); color: var(--sub); }
+.ex-labelled-figure-list li.on { background: var(--hl-soft); }
+.ex-labelled-figure-note { min-height: 44px; margin-top: var(--s2); font: var(--t-s)/1.5 var(--ui); color: var(--sub); }
+.ex-labelled-figure-note b { color: var(--ink); }

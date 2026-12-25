@@ -1,0 +1,25 @@
+.ex-file-map { font: var(--t-s)/1.5 var(--ui); color: var(--text); }
+.ex-file-map .fm-bar { display: flex; gap: var(--s1); margin-bottom: var(--s3); }
+.ex-file-map .fm-sp { flex: 1; }
+.ex-file-map .fm-btn { background: none; border: var(--hair); border-color: var(--line2); color: var(--sub); border-radius: var(--r); padding: 2px 10px; font: 500 12px/20px var(--ui); cursor: pointer; }
+.ex-file-map .fm-btn:hover, .ex-file-map .fm-btn.on { color: var(--ink); border-color: var(--ink); }
+.ex-file-map button { text-align: left; font-family: inherit; color: inherit; }
+.ex-file-map .fm-name { font: 500 13px var(--mono); color: var(--ink); }
+.ex-file-map .fm-name.hot::after, .ex-file-map .hot > .fm-bh .fm-name::after { content: " ■"; color: var(--hl); font-size: 9px; vertical-align: 1px; }
+.ex-file-map .fm-role { color: var(--sub); }
+/* tree */
+.ex-file-map .fm-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); width: 100%; background: none; border: 0; padding: 4px 6px; border-radius: var(--r); }
+.ex-file-map .fm-row.dir { cursor: pointer; } .ex-file-map .fm-row.dir:hover { background: var(--soft); }
+.ex-file-map .fm-caret { width: 12px; color: var(--sub); font-size: 11px; margin-right: -6px; }
+.ex-file-map .fm-row .fm-role { flex: 1 1 14em; min-width: 0; }
+.ex-file-map .fm-kids { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--line); }
+/* boxes */
+.ex-file-map .fm-box { border: var(--hair); border-radius: var(--r); background: var(--panel); min-width: 0; }
+.ex-file-map .fm-box.dir { border-color: var(--line2); }
+.ex-file-map .fm-bh { display: block; width: 100%; background: none; border: 0; padding: 6px 10px; } .ex-file-map button.fm-bh { cursor: pointer; }
+.ex-file-map .fm-bh .fm-role { display: block; font-size: 12px; line-height: 1.35; }
+.ex-file-map .fm-bk { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s2); padding: 0 var(--s2) var(--s2); }
+.ex-file-map .fm-body.boxes > .fm-box > .fm-bk { gap: var(--s3); }
+.ex-file-map .fm-box:not(.dir) { background: var(--soft); border-color: transparent; }
+.ex-file-map .fm-bk .fm-box.dir { grid-column: 1 / -1; }
+@media (max-width: 640px) { .ex-file-map .fm-row .fm-role { flex-basis: 100%; margin-left: 18px; } }

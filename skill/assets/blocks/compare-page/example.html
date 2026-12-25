@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compare-page</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="../diff-verdict/block.css">
+<link rel="stylesheet" href="../onion-diff/block.css">
+<link rel="stylesheet" href="../tldr/block.css">
+<link rel="stylesheet" href="../node-graph/block.css">
+<link rel="stylesheet" href="../bullets/block.css">
+<link rel="stylesheet" href="../code/block.css">
+<link rel="stylesheet" href="../math/block.css">
+<link rel="stylesheet" href="../sim-canvas/block.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="../diff-verdict/block.js"></script>
+<script src="../onion-diff/block.js"></script>
+<script src="../tldr/block.js"></script>
+<script src="../node-graph/block.js"></script>
+<script src="../bullets/block.js"></script>
+<script src="../code/block.js"></script>
+<script src="../math/block.js"></script>
+<script src="../sim-canvas/block.js"></script>
+<script src="../sim-presets/block.js"></script>
+<script src="block.js"></script>
+<style>
+  /* viewer only: a compare page wants the wide page (.ex-wide), not the 900px stage slot */
+  .ex-stage { align-items: flex-start; }
+  .ex-stage > .ex-slot { width: min(100%, 1180px); }
+</style>
+</head>
+<body>
+<script>
+const tldr = (answer, part, mark) => div => { const r = EX.tldr(div, { answer }); if (part) { r.dataset.exPart = part; if (mark) r.dataset.exMark = mark; } };
+const bullets = items => ({ block: 'bullets', data: { items: items.map(x => ({ text: x[1] })) }, parts: items.map(x => x[0]) });
+
+/* ---------- (a) explainer v0 vs v1 ---------- */
+const v0v1 = {
+  id: 'explainer-v1',
+  a: { name: 'explainer v0' }, b: { name: 'explainer v1' },
+  verdict: { aspects: [
+    { name: 'inputs', a: 'the user asks', b: 'the user asks, or Claude sees they would be lost' },
+    { name: 'mechanism', a: 'one kit.js, 3 jobs, always a page', b: 'gate → INDEX → picked blocks' },
+    { name: 'output', a: 'explainer page', b: 'bullets first; page in normal or compare mode' },
+    { name: 'intent', a: 'the user gets it fast', b: 'the user gets it fast' },
+    { name: 'answers go to', a: 'app inbox', b: 'Claude in this session (EX.send → listen.py)' }] },
+  rows: [
+    { title: 'Answer', mark: 'differs', a: tldr('*One kit*, three jobs, always a page'), b: tldr('A *gate* first; pages built from *picked blocks*') },
+    { title: 'How it runs',
+      a: { block: 'nodeGraph', data: { nodes: [
+          { id: 'ask', label: 'the user asks' }, { id: 'skill', label: 'SKILL.md' },
+          { id: 'kit', label: 'kit.js', sub: 'explain · compare · sign-off' },
+          { id: 'page', label: 'explainer page' }, { id: 'inbox', label: 'app inbox' }],
+        edges: [{ from: 'ask', to: 'skill', label: 'fires' }, { from: 'skill', to: 'kit', label: 'reads kit' }, { from: 'kit', to: 'page', label: 'builds' }, { from: 'page', to: 'inbox', label: 'answers' }] }, opts: { dir: 'TB' } },
+      b: { block: 'nodeGraph', data: { nodes: [
+          { id: 'ask', label: 'the user asks' }, { id: 'gate', label: 'gate', sub: 'worth a page?' }, { id: 'chat', label: '1–2 lines in chat' },
+          { id: 'skill', label: 'SKILL.md' }, { id: 'index', label: 'blocks/INDEX.md', sub: 'one line per block' },
+          { id: 'page', label: 'page', sub: 'normal · compare' }, { id: 'claude', label: 'listen.py → Claude' }],
+        edges: [{ from: 'ask', to: 'gate', label: 'fires' }, { from: 'gate', to: 'chat', label: 'no' }, { from: 'gate', to: 'skill', label: 'yes' },
+          { from: 'skill', to: 'index', label: 'reads' }, { from: 'index', to: 'page', label: 'picked blocks' }, { from: 'page', to: 'claude', label: 'EX.send' }] }, opts: { dir: 'TB' } } },
+    { title: 'What Claude reads to build a page',
+      a: bullets([['skill', '**SKILL.md** body, ~750 tokens'], ['pieces', '**kit.js** ~6.2k + **kit.css** ~3.3k tokens, if read'], ['extra', '**compare / signoff** pages, ~1k each']]),
+      b: bullets([['skill', '**SKILL.md**, ~930 tokens'], ['pieces', '**INDEX.md** ~970 + a 12-line head per block (~150–200 each)'], ['extra', '**add_blocks.py** copies block code; Claude never reads it']]) },
+    { title: 'Modes',
+      a: bullets([['m1', '**explain**: always a full page'], ['m2', '**compare**: one table page (compare.html)'], ['m3', '**sign-off**: yes/no page (signoff.html)']]),
+      b: bullets([['m1', '**normal**: bullets or checklist first, page if asked'], ['m2', '**compare**: two explainer pages side by side (this one)'], ['m3', '**sign-off**: a decision-tree pick, sent with EX.send']]) },
+    { title: 'Where an answer goes', mark: 'differs',
+      a: div => EX.code(div, { lang: 'js', start: 285, title: 'assets/kit.js · signoff', hl: [289],
+        code: "function set(v) {\n  cur = v;\n  const rec = { id: id, verdict: v, at: new Date().toISOString() };\n  try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}\n  if (opts.post) fetch(opts.post, { method: 'POST', body: JSON.stringify(rec) })\n", notes: { 289: 'opts.post = the app inbox URL' } }),
+      b: div => EX.code(div, { lang: 'js', start: 76, title: 'base/base.js · EX.send', hl: [79],
+        code: "EX.send = function (msg) {\n  const text = String(msg);\n  if (direct) {\n    fetch('/ex-send', { method: 'POST', body: text })\n  } else { copy(text); }\n", notes: { 79: 'listen.py answers /ex-send and prints the message into this session' } }) }
+  ]
+};
+
+/* ---------- (b) soft-research vs ARIS novelty-check ---------- */
+const g = (inL, sp, jd, out) => ({ nodes: [
+    { id: 'in', label: inL[0], sub: inL[1], mark: 'intent' }, { id: 'split', label: sp[0], sub: sp[1], mark: 'same' },
+    { id: 'search', label: 'search', sub: 'web + papers, in parallel' }, { id: 'judge', label: jd[0], sub: jd[1], mark: 'intent' }, { id: 'out', label: out[0], sub: out[1], mark: 'intent' }],
+  edges: [{ from: 'in', to: 'split', label: 'splits' }, { from: 'split', to: 'search', label: 'each' }, { from: 'search', to: 'judge', label: 'hits' }, { from: 'judge', to: 'out', label: 'writes' }] });
+const softNovel = {
+  id: 'soft-vs-novelty',
+  a: { name: 'ARIS novelty-check', intro: div => EX.bullets(div, { items: [
+      { text: 'An **ARIS plugin skill**: you give it a _research idea_.' },
+      { text: 'It splits the idea into **3–5 core claims** and searches papers for each.' },
+      { text: 'A **second model** judges novelty and names the closest prior work.' }] }) },
+  b: { name: 'soft-research' },
+  verdict: { aspects: [
+    { name: 'inputs', a: 'a research idea', b: 'a thing the user wants to build', mark: 'intent' },
+    { name: 'mechanism', a: 'split → search in parallel → judge', b: 'split → search in parallel → judge' },
+    { name: 'output', a: 'verdict + closest prior work', b: 'ranked list + links', mark: 'intent', note: 'same hits, framed for a different question' },
+    { name: 'intent', a: 'is this idea novel?', b: 'does a tool already exist?' }] },
+  rows: [
+    { title: 'The question it answers', a: tldr('Is this *idea* already published?', 'q', 'intent'), b: tldr('Does a *tool* for this already exist?', 'q', 'intent') },
+    { title: 'How it runs', mark: 'intent',
+      a: { block: 'nodeGraph', data: g(['research idea', 'method in words'], ['3–5 core claims', 'one search each'], ['2nd model judges', 'novel? closest work?'], ['novelty report', 'PROCEED / CAUTION / ABANDON']), opts: { dir: 'TB' } },
+      b: { block: 'nodeGraph', data: g(['thing to build', '"does X exist?"'], ['4 angles', 'direct · repos · community · local'], ['merge.py ranks', 'Claude checks page titles'], ['ranked list', 'links, weak pick flagged']), opts: { dir: 'TB' } } },
+    { title: 'How it splits the work', mark: 'same',
+      a: div => EX.code(div, { lang: 'md', title: 'novelty-check/SKILL.md · Phase B', start: 39,
+        code: '### Phase B: Multi-Source Literature Search\nFor EACH core claim, search using ALL available sources:\n\n1. **Web Search** (via `WebSearch`):\n   - Try at least 3 different query formulations per claim\n' }),
+      b: div => EX.code(div, { lang: 'py', title: '01-soft-research/scripts/prep.py', start: 20, hl: [22],
+        code: 'def angles_for(question, n):\n    local = bool(LOCAL_HINT.search(question))\n    angles = ["direct", "repos", "community", "local" if local else "adjacent"]\n    if n == 3:\n        angles.remove("community" if local else "adjacent")\n    return angles\n' }) },
+    { title: 'What you get back',
+      a: div => { const r = EX.bullets(div, { items: [{ text: 'Per claim: **closest paper** + the delta' }, { text: '**PROCEED / CAUTION / ABANDON**' }, { text: 'Papers checked real (verify_papers.py), else [UNVERIFIED]' }] });
+        EX.comparePage.tag(r, 'li', ['list', 'call', 'check']); r.querySelectorAll('li')[0].dataset.exMark = 'intent'; r.querySelectorAll('li')[1].dataset.exMark = 'intent'; r.querySelectorAll('li')[2].dataset.exMark = 'same'; },
+      b: div => EX.comparePage.tag(EX.bullets(div, { items: [{ text: '**Ranked list** of tools with links' }, { text: 'Says so if the **top pick looks weak**' }, { text: 'Links checked real (page title per top link)' }] }), 'li', ['list', 'call', 'check']) }
+  ]
+};
+
+/* ---------- (c) AMM vs DMM ---------- */
+function iface(div, mode) {
+  const amm = mode === 'AMM', s = EX.svg('svg', { viewBox: '0 0 360 230', role: 'img' });
+  s.style.cssText = 'width:100%;max-width:460px;display:block;margin:0 auto;font:12px var(--ui);overflow:visible';
+  const add = (p, tag, at) => { const e = EX.svg(tag, at); p.append(e); return e; };
+  add(s, 'rect', { x: 0, y: 20, width: 180, height: 190, fill: 'var(--soft)' }); add(s, 'rect', { x: 180, y: 20, width: 180, height: 190, fill: 'var(--c1-soft)' });
+  const lab = (p, x, y, t, a) => { const e = add(p, 'text', { x, y, 'text-anchor': a || 'middle', fill: 'var(--ink)', 'font-weight': 600 }); e.textContent = t; return e; };
+  const part = (id) => { const gg = add(s, 'g', {}); gg.dataset.exPart = id; return gg; };
+  const ray = (p, x1, y1, x2, y2, dash) => { add(p, 'line', { x1, y1, x2, y2, stroke: 'currentColor', 'stroke-width': 2, 'stroke-dasharray': dash ? '4 3' : 'none' });
+    const a = Math.atan2(y2 - y1, x2 - x1), h = 8; add(p, 'path', { d: `M${x2} ${y2} L${x2 - h * Math.cos(a - .4)} ${y2 - h * Math.sin(a - .4)} L${x2 - h * Math.cos(a + .4)} ${y2 - h * Math.sin(a + .4)}z`, fill: 'currentColor' }); };
+  const c = [180, 115];
+  let p = part('medium'); lab(p, 90, 14, 'medium 1'); lab(p, 270, 14, 'medium 2');
+  p = part('in'); p.style.color = 'var(--ink)'; ray(p, 30, 40, c[0] - 4, c[1] - 2); lab(p, 12, 92, 'phonon in', 'start');
+  p = part('face'); p.style.color = 'var(--ink)';
+  if (amm) add(p, 'line', { x1: 180, y1: 20, x2: 180, y2: 210, stroke: 'var(--ink)', 'stroke-width': 2 });
+  else add(p, 'path', { d: 'M180 20' + Array.from({ length: 19 }, (_, i) => ' L' + (i % 2 ? 186 : 174) + ' ' + (30 + i * 10)).join('') + ' L180 210', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2 });
+  lab(p, 186, 226, amm ? 'smooth interface' : 'rough interface');
+  p = part('refl'); p.style.color = 'var(--c1)';
+  if (amm) ray(p, c[0] - 4, c[1] + 2, 30, 190); else [150, 175, 205, 230].forEach(d => ray(p, c[0] - 8, c[1], c[0] - 8 + 70 * Math.cos(d * Math.PI / 180), c[1] + 70 * Math.sin(d * Math.PI / 180), true));
+  lab(p, 10, amm ? 205 : 192, amm ? 'reflected: mirror angle' : 'back-scattered: any angle', 'start');
+  p = part('trans'); p.style.color = 'var(--hl)';
+  if (amm) ray(p, c[0] + 4, c[1] + 2, 340, 160); else [-50, -20, 10, 40].forEach(d => ray(p, c[0] + 8, c[1], c[0] + 8 + 75 * Math.cos(d * Math.PI / 180), c[1] + 75 * Math.sin(d * Math.PI / 180), true));
+  lab(p, 350, amm ? 185 : 196, amm ? 'refracted: Snell angle' : 'transmitted: any angle', 'end');
+  div.append(s);
+}
+const simWith = mode => div => EX.simCanvas(div, Object.assign({}, EX.simPresets.dmm, { params: EX.simPresets.dmm.params.map(q => q.key === 'mode' ? Object.assign({}, q, { value: mode }) : q) }));
+const ammOnion = {
+  a: { nodes: [{ id: 'inc', label: 'phonon in', x: 70, y: 40 }, { id: 'z', label: 'Z = ρv each side', x: 400, y: 30 }, { id: 'face', label: 'interface', x: 235, y: 170, note: 'AMM: perfectly smooth, waves keep their angle' },
+      { id: 'refl', label: 'reflected · mirror angle', x: 70, y: 300 }, { id: 'trans', label: 'transmitted · Snell angle', x: 400, y: 300 }],
+    edges: [{ from: 'inc', to: 'face', label: 'hits' }, { from: 'z', to: 'face', label: 'sets split' }, { from: 'face', to: 'refl', label: 'specular' }, { from: 'face', to: 'trans', label: 'refracts' }] },
+  b: { nodes: [{ id: 'inc', label: 'phonon in', x: 70, y: 40 }, { id: 'dos', label: 'density of states × speed', x: 430, y: 112 }, { id: 'face', label: 'interface', x: 235, y: 170, note: 'DMM: fully rough, phonon forgets where it came from' },
+      { id: 'refl', label: 'back-scattered · any angle', x: 70, y: 300 }, { id: 'trans', label: 'transmitted · any angle', x: 400, y: 300 }],
+    edges: [{ from: 'inc', to: 'face', label: 'hits' }, { from: 'dos', to: 'face', label: 'sets split' }, { from: 'face', to: 'refl', label: 'diffuse' }, { from: 'face', to: 'trans', label: 'diffuse' }] }
+};
+const ammDmm = {
+  a: { name: 'AMM' }, b: { name: 'DMM' },
+  verdict: { aspects: [
+    { name: 'inputs', a: 'phonon spectra of both sides', b: 'phonon spectra of both sides' },
+    { name: 'mechanism', a: 'specular: angle kept, Snell refraction', b: 'diffuse: direction forgotten, scatter anywhere' },
+    { name: 'split set by', a: 'acoustic impedance Z = ρv', b: 'density of states × speed' },
+    { name: 'output', a: 'transmission coefficient', b: 'transmission coefficient' },
+    { name: 'goal', a: 'predict interface conductance', b: 'predict interface conductance' }] },
+  rows: [
+    { title: 'Answer', mark: 'differs', a: tldr('The interface is *perfectly smooth*: a phonon keeps its angle'), b: tldr('The interface is *fully rough*: a phonon forgets where it came from') },
+    { title: 'At the interface', a: div => iface(div, 'AMM'), b: div => iface(div, 'DMM'), onion: ammOnion },
+    { title: 'What sets how much crosses', mark: 'differs',
+      a: div => EX.math(div, { tex: String.raw`\T{t}{\alpha_{1\to2}} = \frac{4\,\T{a}{Z_1}\,\T{b}{Z_2}}{(\T{a}{Z_1}+\T{b}{Z_2})^{2}}`, plain: '{t:α(1→2)} = 4 {a:Z1} {b:Z2} / ({a:Z1} + {b:Z2})²',
+        terms: [{ id: 't', label: 'α₁→₂ (head-on)', says: 'fraction that crosses, normal incidence' }, { id: 'a', label: 'Z₁ = ρ₁v₁', says: 'acoustic impedance of medium 1' }, { id: 'b', label: 'Z₂ = ρ₂v₂', says: 'same for medium 2; equal Z → nothing reflects' }] }),
+      b: div => EX.math(div, { tex: String.raw`\T{t}{\alpha_{1\to2}} = \frac{\T{b}{v_2 D_2}}{\T{a}{v_1 D_1}+\T{b}{v_2 D_2}}`, plain: '{t:α(1→2)} = {b:v2 D2} / ({a:v1 D1} + {b:v2 D2})',
+        terms: [{ id: 't', label: 'α₁→₂ (per frequency)', says: 'fraction that crosses; same for every angle' }, { id: 'a', label: 'v₁D₁', says: 'speed × density of states in medium 1' }, { id: 'b', label: 'v₂D₂', says: 'same for medium 2; summed over modes in practice' }] }) },
+    { title: 'Watch it', mark: 'differs', a: simWith('AMM'), b: simWith('DMM') },
+    { title: 'When it fits',
+      a: bullets([['regime', '**Low temperature**: long waves see a smooth wall'], ['surface', '**Clean, sharp** interfaces'], ['elastic', 'Both: elastic, frequency kept']]),
+      b: bullets([['regime', '**Higher temperature**: short waves see the bumps'], ['surface', '**Rough or mixed** interfaces'], ['elastic', 'Both: elastic, frequency kept']]) }
+  ]
+};
+
+EX.stage('compare-page', [
+  { name: 'explainer v0 vs v1', render: el => EX.comparePage(el, v0v1, { buttons: true }) },
+  { name: 'novelty-check vs soft-research (intent only)', render: el => EX.comparePage(el, softNovel, { buttons: true }) },
+  { name: 'AMM vs DMM', render: el => EX.comparePage(el, ammDmm) }
+]);
+</script>
+</body>
+</html>

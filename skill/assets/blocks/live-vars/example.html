@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>live-vars</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<link rel="stylesheet" href="../plot/block.css">
+<script src="../../base/base.js"></script>
+<script src="../plot/block.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.stage('live-vars', [
+  { name: 'heat through a slab (log-log)', render: el => EX.liveVars(el, {
+    text: 'A silica slab {L} thick, its faces {dT} apart, carries [Q].<br>Q = &kappa;&Delta;T / L',
+    vars: { L: { value: 100, min: 1, max: 1000, log: true, unit: 'nm' }, dT: { value: 10, min: 1, max: 50, step: .5, unit: 'K' } },
+    compute: v => ({ Q: 1.4 * v.dT / (v.L * 1e-9) / 1e6 }), outputs: { Q: { label: 'heat flux', unit: 'MW/m²' } }, compare: 'L',
+    plot: { sweep: 'L', x: { from: 1, to: 1000, n: 50, log: true }, xlog: true, ylog: true, xlabel: 'thickness (nm)', ylabel: 'MW/m²',
+      series: [{ name: 'Q', y: (v, o) => o.Q }] } }) },
+  { name: 'transmission vs impedance', render: el => EX.liveVars(el, {
+    text: 'Medium 2 is {r}× as stiff-and-heavy as medium 1, so [T] of the heat crosses and [R] bounces back.',
+    vars: { r: { value: 3, min: .1, max: 10, log: true } },
+    compute: v => { const T = 4 * v.r / ((1 + v.r) * (1 + v.r)); return { T: T * 100, R: (1 - T) * 100 }; },
+    outputs: { T: { label: 'transmitted', unit: '%' }, R: { label: 'reflected', unit: '%' } },
+    plot: { sweep: 'r', x: { from: .1, to: 10, n: 60, log: true }, xlog: true, xlabel: 'Z₂ / Z₁', ylabel: '% transmitted', ymin: 0, ymax: 100,
+      series: [{ name: 'T', y: (v, o) => o.T, color: 1 }] } }) },
+  { name: 'damped spring', render: el => EX.liveVars(el, {
+    text: 'A {m} mass on a {k} spring, with damping {c}, rings at [w] and is [reg].',
+    vars: { m: { value: 1, min: .2, max: 5, step: .1, unit: 'kg' }, k: { value: 16, min: 2, max: 60, step: 1, unit: 'N/m' }, c: { value: 1.2, min: 0, max: 12, step: .1, unit: 'N s/m' } },
+    compute: v => { const w0 = Math.sqrt(v.k / v.m), z = v.c / (2 * Math.sqrt(v.k * v.m)); return { w: w0, z: z, reg: z < .98 ? 'under-damped' : z > 1.02 ? 'over-damped' : 'critical' }; },
+    outputs: { w: { label: 'ω₀', unit: 'rad/s' }, z: { label: 'ζ' }, reg: {} }, table: ['w', 'z'],
+    plot: { x: { from: 0, to: 6, n: 240 }, xlabel: 'time (s)', ylabel: 'x', ymin: -1, ymax: 1, series: [{ name: 'x(t)', color: 4, y: (v, o, t) => {
+      const z = o.z, w0 = o.w; if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return Math.exp(-z * w0 * t) * (Math.cos(wd * t) + z * w0 / wd * Math.sin(wd * t)); }
+      const s = w0 * Math.sqrt(z * z - 1), a = -z * w0 + s, b = -z * w0 - s; return (b * Math.exp(a * t) - a * Math.exp(b * t)) / (b - a); } }] } }) }
+]);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* code-diff: uses token colours and box styles from ../code/block.css */
+.ex-code-diff-count { font: var(--t-xs)/1.4 var(--mono); color: var(--sub); }
+.ex-code-diff-seg { display: inline-flex; border: var(--hair); border-radius: var(--r); overflow: hidden; }
+.ex-code-diff-seg button { background: none; border: 0; padding: 3px 8px; font: var(--t-xs)/1 var(--ui); color: var(--sub); cursor: pointer; }
+.ex-code-diff-seg button + button { border-left: var(--hair); }
+.ex-code-diff-seg button.on { background: var(--ink); color: var(--bg); }
+.ex-code-diff-grid { display: grid; }
+.ex-code-diff-c { min-height: 1.6em; }
+.ex-code-diff-c.num { padding: 1px 6px 0 var(--s3); text-align: right; font-size: var(--t-xs); line-height: 1.6em; color: var(--faint); user-select: none; }
+.ex-code-diff-c.sign { padding: 0 6px; font-weight: 700; user-select: none; text-align: center; }
+.ex-code-diff-c.t { padding-left: 0; }
+.ex-code-diff-c.add { background: var(--ok-soft); }
+.ex-code-diff-c.del { background: var(--hl-soft); }
+.ex-code-diff-c.none { background: var(--soft2); }
+.ex-code-diff-c.sign.add { color: var(--ok); }
+.ex-code-diff-c.sign.del { color: var(--hl); }
+.ex-code-diff-c.add.num { color: var(--ok); }
+.ex-code-diff-c.del.num { color: var(--hl); }
+.ex-code-diff-c.why { padding: 4px var(--s3); margin: 4px 0; background: var(--soft); border-top: var(--hair); border-bottom: var(--hair); font: var(--t-xs)/1.5 var(--ui); color: var(--text); position: sticky; left: 0; width: var(--vw, 100%); justify-self: start; }
+.ex-code-diff-c.why b { color: var(--ink); text-transform: uppercase; letter-spacing: .04em; font-size: 10.5px; margin-right: 6px; }
+.ex-code-diff-c.fold { background: var(--soft); margin: 2px 0; }
+.ex-code-diff-grid[data-mode="split"] .ex-code-diff-c.t:nth-child(6n+3) { border-right: var(--hair); }

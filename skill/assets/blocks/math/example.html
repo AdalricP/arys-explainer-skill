@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>math</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.stage('math', [
+  { name: 'transmission + linked figure', render: el => {
+    const box = EX.el('div'); el.append(box);
+    const fig = EX.el('div'); fig.style.cssText = 'margin:0 auto 12px;max-width:480px';
+    fig.innerHTML = '<svg viewBox="0 0 400 110" style="width:100%;display:block;font:12px var(--ui)">' +
+      '<rect data-ex-term="a" x="10" y="14" width="180" height="80" fill="var(--soft)"/><text data-ex-term="a" x="100" y="60" text-anchor="middle" style="stroke:none">medium 1</text>' +
+      '<rect data-ex-term="b" x="210" y="14" width="180" height="80" fill="var(--soft)"/><text data-ex-term="b" x="300" y="60" text-anchor="middle" style="stroke:none">medium 2</text>' +
+      '<line x1="200" x2="200" y1="6" y2="102" stroke="var(--ink)" stroke-width="1.5"/>' +
+      '<path data-ex-term="t" d="M60 80 H330 M320 73 L332 80 L320 87" fill="none"/></svg>';
+    box.append(fig);
+    EX.math(box, { tex: String.raw`\T{t}{\alpha_{1\to2}} = \frac{4\,\T{a}{Z_1}\,\T{b}{Z_2}}{\left(\T{a}{Z_1}+\T{b}{Z_2}\right)^{2}}`,
+      plain: '{t:alpha(1->2)} = 4 {a:Z1} {b:Z2} / ({a:Z1} + {b:Z2})^2',
+      terms: [{ id: 't', label: 'transmission', says: 'fraction of the heat that crosses' }, { id: 'a', label: 'Z₁', says: 'how stiff-and-heavy medium 1 feels to a wave (density × sound speed)' }, { id: 'b', label: 'Z₂', says: 'the same for medium 2. Equal Z means nothing reflects' }] });
+  } },
+  { name: "Fourier's law", render: el => EX.math(el, {
+    tex: String.raw`\T{q}{\mathbf{q}} = -\,\T{k}{\kappa}\,\T{g}{\nabla T}`, plain: '{q:q} = - {k:kappa} {g:grad T}',
+    terms: [{ id: 'q', label: 'heat flux q', says: 'energy per second per area, pointing downhill' }, { id: 'k', label: 'κ conductivity', says: 'how easily the material carries heat' }, { id: 'g', label: '∇T', says: 'how steeply the temperature changes with position' }] }) },
+  { name: 'kinetic conductivity', render: el => EX.math(el, {
+    tex: String.raw`\T{k}{\kappa} = \tfrac13\,\T{c}{C}\,\T{v}{v}\,\T{l}{\ell}`, plain: '{k:kappa} = (1/3) {c:C} {v:v} {l:l}',
+    terms: [{ id: 'k', label: 'κ', says: 'thermal conductivity' }, { id: 'c', label: 'C', says: 'heat stored per volume per kelvin' }, { id: 'v', label: 'v', says: 'phonon speed (sound speed)' }, { id: 'l', label: 'ℓ', says: 'mean free path: distance between scatterings' }] }) },
+  { name: 'damped oscillator', render: el => EX.math(el, {
+    tex: String.raw`\T{m}{m}\ddot x + \T{c}{c}\,\dot x + \T{k}{k}\,x = 0`, plain: '{m:m} x¨ + {c:c} ẋ + {k:k} x = 0',
+    terms: [{ id: 'm', label: 'mẍ inertia', says: 'resists changes of motion' }, { id: 'c', label: 'cẋ damping', says: 'friction, proportional to speed' }, { id: 'k', label: 'kx spring', says: 'pulls back toward x = 0' }] }) },
+  { name: 'fallback (no KaTeX)', render: el => EX.math(el, {
+    tex: String.raw`\T{k}{\kappa} = \tfrac13\,\T{c}{C}\,\T{v}{v}\,\T{l}{\ell}`, plain: 'kappa = 1/3 · {c:C} · {v:v} · {l:l}',
+    terms: [{ id: 'c', label: 'C', says: 'heat per volume per kelvin' }, { id: 'v', label: 'v', says: 'sound speed' }, { id: 'l', label: 'ℓ', says: 'mean free path' }] }, { forceFallback: true }) }
+]);
+</script>
+</body>
+</html>

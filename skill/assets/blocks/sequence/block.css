@@ -1,0 +1,20 @@
+.ex-sequence { font: var(--t-s)/1.5 var(--ui); color: var(--text); outline: none; }
+.ex-sequence .sq-scroll { overflow-x: auto; border: var(--hair); border-radius: var(--r); background: var(--bg); }
+.ex-sequence svg { display: block; margin: 0 auto; max-width: none; font-family: var(--ui); }
+.ex-sequence .sq-life { stroke: var(--line2); stroke-width: 1; stroke-dasharray: 3 4; }
+.ex-sequence .sq-actor rect { fill: var(--panel); stroke: var(--ink); stroke-width: 1.25; transition: stroke var(--med), fill var(--med); }
+.ex-sequence .sq-actor.cur rect { stroke: var(--hl); stroke-width: 2; fill: var(--hl-soft); }
+.ex-sequence .sq-l { font-size: 13px; font-weight: 600; fill: var(--ink); } .ex-sequence .sq-s { font-size: 11px; fill: var(--sub); }
+.ex-sequence .sq-msg { cursor: pointer; } .ex-sequence .sq-hit { fill: transparent; stroke: none; }
+.ex-sequence .sq-msg path { fill: none; stroke-width: 1.5; transition: stroke var(--med); }
+.ex-sequence .sq-msg text { font: 500 12px var(--ui); stroke: var(--bg); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; transition: fill var(--med); }
+.ex-sequence .sq-msg.ret path { stroke-dasharray: 5 4; }
+.ex-sequence .sq-msg.todo path { stroke: var(--line2); } .ex-sequence .sq-msg.todo text { fill: var(--faint); }
+.ex-sequence .sq-msg.done path { stroke: var(--ink); } .ex-sequence .sq-msg.done text { fill: var(--sub); }
+.ex-sequence .sq-msg.cur path { stroke: var(--hl); stroke-width: 2.25; } .ex-sequence .sq-msg.cur text { fill: var(--hl); font-weight: 600; }
+.ex-sequence .sq-ah.todo { fill: var(--line2); } .ex-sequence .sq-ah.done { fill: var(--ink); } .ex-sequence .sq-ah.cur { fill: var(--hl); }
+.ex-sequence .sq-bar { display: flex; gap: var(--s2); align-items: center; padding: var(--s3) 0 var(--s2); }
+.ex-sequence .sq-btn { background: none; border: var(--hair); border-color: var(--line2); color: var(--sub); border-radius: var(--r); padding: 3px 12px; font: 500 12px/20px var(--ui); cursor: pointer; }
+.ex-sequence .sq-btn:hover:not(:disabled) { color: var(--ink); border-color: var(--ink); } .ex-sequence .sq-btn:disabled { opacity: .35; cursor: default; }
+.ex-sequence .sq-num { font: 12px var(--mono); color: var(--sub); min-width: 4.5em; text-align: center; }
+.ex-sequence .sq-cap { font-size: var(--t); color: var(--ink); min-height: 3em; }

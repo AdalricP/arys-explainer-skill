@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artifact vs explainer</title>
+<link rel="stylesheet" href="../explainer/ex/theme.css"><link rel="stylesheet" href="../explainer/figure.css"><script src="../explainer/ex/base.js"></script>
+<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:0 0 8px}iframe{width:100%;height:78vh;border:1px solid var(--line);border-radius:4px;background:#fff}@media(max-width:800px){.two{grid-template-columns:1fr}}</style></head>
+<body><main style="padding:24px 24px 56px"><div class="xp-ask"></div>
+<div class="two"><div><h3>regular artifact</h3><iframe title="regular artifact"></iframe></div><div><h3>explainer</h3><iframe title="explainer"></iframe></div></div></main>
+<script>
+EX.theme();
+const [a, b] = document.querySelectorAll('iframe'), bar = document.querySelector('.xp-ask');
+const pick = (n, btn) => { a.src = `artifacts/${n}.html`; b.src = `../${n}/index.html`; [...bar.children].forEach(x => x.classList.toggle('on', x === btn)); };
+[['binary-search', 'Binary search'], ['drone-wiggle', 'Drone wiggle'], ['solids', 'Types of solids']].forEach(([n, t]) => { const x = document.createElement('button'); x.textContent = t; x.onclick = () => pick(n, x); bar.append(x); });
+pick('binary-search', bar.firstChild);
+</script></body></html>

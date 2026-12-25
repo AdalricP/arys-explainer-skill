@@ -1,0 +1,50 @@
+/* algo-flow: flowchart shapes, orthogonal edges, trace bar. Tokens only. */
+.ex-algo-flow { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; font: var(--t-s)/1.5 var(--ui); color: var(--text); outline: none; }
+.ex-algo-flow-box { position: relative; }
+.ex-algo-flow-sc { overflow-x: auto; border: var(--hair); border-radius: var(--r); background: var(--panel); }
+.ex-algo-flow-svg { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; display: block; max-width: 100%; height: auto; margin: 0 auto; font-family: var(--ui); }
+.ex-algo-flow-hint { position: absolute; right: 1px; top: 1px; padding: 3px 8px; font: 600 11px/1.4 var(--ui); color: var(--sub); background: var(--soft); border-left: var(--hair); border-bottom: var(--hair); border-bottom-left-radius: var(--r); opacity: 0; pointer-events: none; transition: opacity var(--fast); }
+.ex-algo-flow-hint.on { opacity: 1; }
+
+/* nodes */
+.ex-algo-flow-s { fill: var(--panel); stroke: var(--sub); stroke-width: 1.4; transition: stroke var(--fast), fill var(--fast); }
+.k-start .ex-algo-flow-s, .k-end .ex-algo-flow-s { fill: var(--soft); stroke: var(--ink); stroke-width: 1.6; }
+.ex-algo-flow-n.err .ex-algo-flow-s { stroke: var(--c4); stroke-dasharray: 5 3; }
+.ex-algo-flow-t { font-size: 13px; font-weight: 500; fill: var(--ink); }
+.k-decision .ex-algo-flow-t, .k-start .ex-algo-flow-t, .k-end .ex-algo-flow-t { font-weight: 600; }
+.ex-algo-flow-n { outline: none; }
+.ex-algo-flow-n.has-note { cursor: help; }
+.ex-algo-flow-n.has-note:hover .ex-algo-flow-s, .ex-algo-flow-n.has-note:focus-visible .ex-algo-flow-s { stroke: var(--ink); }
+.ex-algo-flow-i rect { fill: var(--panel); stroke: var(--line2); }
+.ex-algo-flow-i text { font: italic 600 9.5px var(--font); fill: var(--sub); }
+.ex-algo-flow-tag rect { fill: var(--panel); stroke: var(--sub); stroke-width: 1.5; }
+.ex-algo-flow-tag text { font: 700 11px var(--ui); fill: var(--ink); }
+.ex-algo-flow-cnt { font: 600 11px var(--mono); fill: var(--hl); }
+
+/* edges */
+.ex-algo-flow-p { fill: none; stroke: var(--sub); stroke-width: 1.4; stroke-linejoin: miter; }
+.ex-algo-flow-h, .ex-algo-flow-j { fill: var(--sub); }
+.ex-algo-flow-l { font-size: 12px; font-weight: 600; fill: var(--sub); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+
+/* trace: path taken solid + thick, branch being decided dashed + thick, current box filled */
+.ex-algo-flow-e.taken .ex-algo-flow-p { stroke: var(--hl); stroke-width: 2.4; }
+.ex-algo-flow-e.next .ex-algo-flow-p { stroke: var(--hl); stroke-width: 2.4; stroke-dasharray: 6 4; }
+.ex-algo-flow-e.taken .ex-algo-flow-h, .ex-algo-flow-e.next .ex-algo-flow-h { fill: var(--hl); }
+.ex-algo-flow-e.taken .ex-algo-flow-l, .ex-algo-flow-e.next .ex-algo-flow-l { fill: var(--hl); font-weight: 700; }
+.ex-algo-flow-n.past .ex-algo-flow-s { stroke: var(--hl); stroke-width: 1.8; }
+.ex-algo-flow-n.cur .ex-algo-flow-s { stroke: var(--hl); stroke-width: 3; fill: var(--hl-soft); }
+.ex-algo-flow-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s2); }
+.ex-algo-flow-btn { width: 32px; height: 28px; background: var(--panel); border: var(--hair); border-color: var(--line2); border-radius: var(--r); color: var(--ink); font: 600 14px/1 var(--ui); cursor: pointer; }
+.ex-algo-flow-btn:hover:not(:disabled) { border-color: var(--ink); }
+.ex-algo-flow-btn:disabled { color: var(--faint); cursor: default; }
+.ex-algo-flow-num { min-width: 3.6em; text-align: center; font: 12px var(--mono); color: var(--sub); }
+.ex-algo-flow-cap { flex: 1 1 220px; min-width: 0; min-height: 2.9em; display: flex; align-items: center; font: var(--t-s)/1.4 var(--ui); color: var(--ink); }
+.ex-algo-flow-vars { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin-bottom: var(--s2); font: var(--t-xs)/1.5 var(--mono); }
+.ex-algo-flow-var { display: inline-flex; gap: 6px; padding: 1px 7px; border: var(--hair); border-radius: 3px; background: var(--soft); color: var(--ink); }
+.ex-algo-flow-var .k { color: var(--sub); }
+.ex-algo-flow-var.chg { background: var(--hl-soft); border-color: var(--hl); }
+.ex-algo-flow-var.chg .v { font-weight: 700; }
+
+/* hover note */
+.ex-algo-flow-tip { position: absolute; z-index: 5; max-width: min(280px, 90%); padding: 6px 10px; background: var(--panel); border: 1px solid var(--line2); border-radius: var(--r); font: var(--t-xs)/1.5 var(--ui); color: var(--text); opacity: 0; pointer-events: none; transition: opacity var(--fast); }
+.ex-algo-flow-tip.on { opacity: 1; }

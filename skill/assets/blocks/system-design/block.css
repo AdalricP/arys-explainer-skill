@@ -1,0 +1,53 @@
+.ex-system-design { font: var(--t-s)/1.5 var(--ui); color: var(--text); }
+.ex-system-design .sd-scroll { overflow-x: auto; border: var(--hair); border-radius: var(--r); background: var(--bg); }
+.ex-system-design svg { display: block; margin: 0 auto; max-width: none; font-family: var(--ui); }
+.ex-system-design .sd-hint { display: none; font-size: var(--t-xs); color: var(--sub); text-align: right; margin: 0 0 var(--s1); }
+.ex-system-design .sd-hint.on { display: block; }
+/* zones: boundary boxes, line style tells the kind */
+.ex-system-design .sd-zone rect { fill: none; stroke: var(--zc); stroke-width: 1.25; }
+.ex-system-design .sd-zone text { font-size: 12px; font-weight: 600; fill: var(--zc); stroke: var(--bg); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+.ex-system-design .sd-zone .sd-zk { font-weight: 400; fill: var(--sub); }
+.ex-system-design .z-machine { --zc: var(--c1); } .ex-system-design .z-machine rect { stroke-width: 1.75; }
+.ex-system-design .z-network { --zc: var(--c5); } .ex-system-design .z-network rect { stroke-dasharray: 9 5; }
+.ex-system-design .z-cloud { --zc: var(--c3); } .ex-system-design .z-cloud rect { stroke-dasharray: 2 4; stroke-linecap: round; stroke-width: 1.75; }
+.ex-system-design .z-repo { --zc: var(--c2); } .ex-system-design .z-repo rect { stroke-dasharray: 12 3 2 3; }
+/* parts */
+.ex-system-design .sd-part { cursor: pointer; outline: none; transition: opacity var(--med) var(--ease); }
+.ex-system-design .sd-sh { fill: var(--panel); stroke: var(--text); stroke-width: 1.5; transition: fill var(--fast), stroke var(--fast); }
+.ex-system-design .sd-ln { fill: none; stroke: var(--text); stroke-width: 1.25; }
+.ex-system-design .sd-mk { fill: var(--text); stroke: none; }
+.ex-system-design .k-external .sd-sh { stroke-dasharray: 5 3; }
+.ex-system-design .sd-part:hover .sd-sh, .ex-system-design .sd-part:focus-visible .sd-sh { stroke: var(--ink); stroke-width: 2; }
+.ex-system-design .sd-part.on .sd-sh { stroke: var(--hl); stroke-width: 2; fill: var(--hl-soft); }
+.ex-system-design .sd-part.on .sd-ln { stroke: var(--hl); } .ex-system-design .sd-part.on .sd-mk { fill: var(--hl); }
+.ex-system-design .sd-l { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.ex-system-design .sd-s { font-size: 11px; fill: var(--sub); }
+/* links */
+.ex-system-design .sd-link { cursor: pointer; transition: opacity var(--med) var(--ease); }
+.ex-system-design .sd-link path, .ex-system-design .sd-link polygon, .ex-system-design .sd-link polyline { fill: none; stroke: var(--text); stroke-width: 1.75; }
+.ex-system-design .sd-link polygon { fill: var(--text); stroke-linejoin: round; }
+.ex-system-design .sd-link.async path.sd-ln2 { stroke: var(--sub); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.ex-system-design .sd-link.async polyline { stroke: var(--sub); stroke-width: 1.5; }
+.ex-system-design .sd-link.data path.sd-ln2 { stroke: var(--sub); stroke-width: 1.1; stroke-dasharray: 1.5 4; stroke-linecap: round; }
+.ex-system-design .sd-link.data polyline { stroke: var(--sub); stroke-width: 1.1; }
+.ex-system-design .sd-link path.sd-hit { stroke: var(--bg); opacity: 0; stroke-width: 16; pointer-events: stroke; }
+.ex-system-design .sd-link text { font-size: 11px; fill: var(--text); stroke: var(--bg); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; text-anchor: middle; dominant-baseline: central; }
+.ex-system-design .sd-link:hover path.sd-ln2, .ex-system-design .sd-link:hover polyline, .ex-system-design .sd-link:hover polygon { stroke: var(--ink); }
+.ex-system-design .sd-link.on path.sd-ln2, .ex-system-design .sd-link.on polyline, .ex-system-design .sd-link.on polygon { stroke: var(--hl); stroke-width: 2.25; }
+.ex-system-design .sd-link.on polygon { fill: var(--hl); }
+.ex-system-design .sd-link.on text { fill: var(--hl); font-weight: 600; }
+.ex-system-design .dim { opacity: .25; }
+/* legend, flow controls, info line */
+.ex-system-design .sd-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s2); font-size: var(--t-xs); color: var(--sub); align-items: center; }
+.ex-system-design .sd-legend span { display: inline-flex; gap: 6px; align-items: center; }
+.ex-system-design .sd-legend svg { margin: 0; }
+.ex-system-design .sd-flow { display: flex; gap: var(--s2); align-items: center; margin-top: var(--s3); font-size: var(--t-xs); color: var(--sub); }
+.ex-system-design .sd-flow button { background: none; border: var(--hair); color: var(--ink); border-radius: var(--r); padding: 4px 10px; cursor: pointer; font: var(--t-s)/1 var(--ui); }
+.ex-system-design .sd-flow button:hover { border-color: var(--line2); background: var(--soft); }
+.ex-system-design .sd-flow button:disabled { color: var(--faint); cursor: default; background: none; }
+.ex-system-design .sd-info { min-height: 3.4em; padding: var(--s2) var(--s1) 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); align-items: baseline; }
+.ex-system-design .sd-info b { color: var(--ink); font-size: var(--t); }
+.ex-system-design .sd-hintline { color: var(--faint); }
+.ex-system-design .sd-p { color: var(--sub); background: var(--soft); padding: 1px 6px; border-radius: var(--r); font: 12px var(--mono); }
+.ex-system-design .sd-k { color: var(--sub); font-size: var(--t-xs); }
+.ex-system-design .sd-c { flex-basis: 100%; color: var(--text); }

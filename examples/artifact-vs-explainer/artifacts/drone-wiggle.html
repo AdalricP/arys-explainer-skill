@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why a one-camera drone wiggles</title>
+<style>
+:root{--ink:#17262b;--soft:#52646a;--line:#cdd8d9;--bg:#f3f6f5;--panel:#fff;--red:#c7391f;--blue:#17678a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:auto;padding:48px 20px 72px}
+h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.1;letter-spacing:-.025em;margin:0 0 20px;text-wrap:balance}
+h2{font-size:1.45rem;line-height:1.25;margin:52px 0 10px}
+p,li{max-width:66ch}
+p{margin:0 0 16px}
+li{margin-bottom:12px}
+ol,ul{padding-left:1.3em}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:28px 0}
+.controls{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-bottom:16px;font-size:16px}
+.controls label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input{accent-color:var(--blue)}
+input[type=range]{width:170px}
+input[type=checkbox]{width:19px;height:19px}
+button{font:inherit;padding:6px 16px;border:1px solid var(--blue);border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+button:hover{background:#e8f2f5}
+:focus-visible{outline:3px solid #e5a11b;outline-offset:2px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+@media(max-width:620px){.pair{grid-template-columns:1fr}}
+figure{margin:0;min-width:0}
+figcaption{font-size:15px;color:var(--soft);margin-bottom:5px}
+canvas{display:block;width:100%;border:1px solid var(--line);border-radius:5px}
+#status{margin:16px 0 0;font-size:17px;min-height:5em}
+.calc{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin:20px 0}
+.calc p:last-child{margin:0}
+b.r{color:var(--red)}
+</style>
+</head>
+<body>
+<main>
+<h1>Why a one-camera drone wiggles</h1>
+<p><strong>A single camera can see the shape of a scene, but not its size.</strong> A nearby dollhouse and a distant real house can make the same picture. Wiggling gives the drone two things it lacks: side-to-side views that reveal depth, and changes in speed that its motion sensor can use to work out real distances in metres.</p>
+<p>This applies to a drone relying on a camera and a motion sensor, without GPS or another distance reference. With those extras, a straight line can be fine.</p>
+
+<section class="demo" aria-label="Interactive wiggle demonstration">
+<div class="controls">
+<label>Wiggle <input id="amp" type="range" min="0" max="0.8" step="0.1" value="0"> <output id="ampOut" for="amp"></output></label>
+<label><input id="big" type="checkbox"> Double the whole world</label>
+<button id="play" type="button">Pause</button>
+</div>
+<figure><figcaption>From above: the drone flies right, towards three posts</figcaption><canvas id="map" role="img" aria-label="Top-down view of the drone path and three posts"></canvas></figure>
+<div class="pair">
+<figure><figcaption>What the camera sees</figcaption><canvas id="cam" role="img" aria-label="Forward camera view of the three posts"></canvas></figure>
+<figure><figcaption>Sideways acceleration felt, in m/s²</figcaption><canvas id="acc" role="img" aria-label="Graph of sideways acceleration over time"></canvas></figure>
+</div>
+<p id="status" aria-live="polite"></p>
+</section>
+<p>Try the doubling switch with the wiggle at zero, then again with it turned up. Doubling enlarges the posts, the distances and the flight path together. The camera view never changes, but the acceleration graph does.</p>
+
+<h2>Problem 1: straight ahead gives little depth</h2>
+<p>Depth comes from <strong>parallax</strong>: when you move sideways, near things shift across your view more than far things. If a drone flies directly at the <b class="r">red post</b>, that post stays in the centre of the picture. It grows, which gives a weak clue, but it doesn't shift.</p>
+<p>Moving sideways creates a gap between viewpoints, called a baseline. The drone can then draw sight lines from two positions and find where they cross.</p>
+
+<h2>Problem 2: steady flight hides the scale</h2>
+<p>Parallax alone still leaves the size unknown. If the drone moved twice as far through a world twice as large, every picture would match.</p>
+<p>The drone's accelerometer measures in real units, but it senses <em>changes</em> in velocity, not velocity itself. At a steady speed, 1 m/s and 10 m/s feel the same. A wiggle keeps changing the velocity, so there is a real signal to compare with the pictures.</p>
+
+<h2>How the wiggle becomes metres</h2>
+<ol>
+<li><strong>Track.</strong> Software follows distinctive points, such as corners and edges, from frame to frame.</li>
+<li><strong>Triangulate.</strong> It works out the camera's path and the points' positions together, in made-up “map units”.</li>
+<li><strong>Compare.</strong> It calculates how sharply that path accelerates in map units, then matches it against the accelerometer, after accounting for tilt, gravity and sensor error.</li>
+<li><strong>Rescale.</strong> The ratio between the two gives metres per map unit, which is applied to the whole map.</li>
+</ol>
+<div class="calc">
+<p><strong>A worked example.</strong> The drone swings smoothly from side to side once every 2 seconds. In the camera's map, it swings 1 unit either side of centre, giving a peak acceleration of about 9.87 units/s².</p>
+<p>The accelerometer measures a peak of 4.93 m/s². So one unit is 4.93 ÷ 9.87 = <strong>0.5 m</strong>, and a wall 12 units away is really <strong>6 m</strong> away.</p>
+</div>
+
+<h2>What makes a good wiggle</h2>
+<ul>
+<li><strong>It moves sideways.</strong> Turning on the spot changes the view but creates no baseline, so it adds no depth information.</li>
+<li><strong>It keeps varying.</strong> Constant acceleration can be confused with sensor error or tilt. Changing direction helps separate them.</li>
+<li><strong>It is big enough, but not violent.</strong> Tiny movements get lost in noise, while harsh ones blur the image and make points harder to track.</li>
+</ul>
+
+<h2>When a straight line works</h2>
+<p>Many survey drones fly straight, parallel lines with the camera facing down. The ground passes across the view, so overlapping photos already contain parallax, while GPS or ground markers of known position supply the scale.</p>
+<p>The wiggle also doesn't have to be a neat zigzag. Curves, climbs, stops and starts can provide useful acceleration, though sideways movement is especially helpful for judging what lies straight ahead.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), amp=$('amp'), big=$('big'), play=$('play');
+const W=Math.PI, LOOP=8, SPEED=.5;
+const posts=[{x:1.8,z:13,c:'#5b7f3b'},{x:0,z:10,c:'#c7391f'},{x:-2,z:7,c:'#17678a'}];
+let t=1.5, last=0, running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setup(id,ratio){
+  const c=$(id),w=c.clientWidth,h=Math.round(w*ratio),d=devicePixelRatio||1;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){
+    c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.height=h+'px';
+  }
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  g.font='13px system-ui,sans-serif';
+  return [g,w,h];
+}
+function line(g,x1,y1,x2,y2,c,w=1,dash=[]){
+  g.beginPath();g.setLineDash(dash);g.moveTo(x1,y1);g.lineTo(x2,y2);
+  g.strokeStyle=c;g.lineWidth=w;g.stroke();g.setLineDash([]);
+}
+function draw(){
+  const A=+amp.value,s=big.checked?2:1,x=A*Math.sin(W*t),z=SPEED*t;
+  let [g,w,h]=setup('map',.36);
+  const m=w/29,X=v=>m+v*m,Y=v=>h/2+v*m;
+  for(let i=0;i<=25;i+=5){
+    line(g,X(i),0,X(i),h-20,'#e0e7e7');
+    g.fillStyle='#52646a';g.textAlign='center';g.fillText(i+' m',Math.max(18,X(i)),h-5);
+  }
+  g.beginPath();
+  for(let q=0;q<=LOOP;q+=.04){
+    const a=X(s*SPEED*q),b=Y(s*A*Math.sin(W*q));q?g.lineTo(a,b):g.moveTo(a,b);
+  }
+  g.strokeStyle='#8a9ca1';g.lineWidth=2;g.stroke();
+  posts.forEach(p=>{
+    line(g,X(s*z),Y(s*x),X(s*p.z),Y(s*p.x),p.c+'66',1,[4,4]);
+    g.beginPath();g.arc(X(s*p.z),Y(s*p.x),Math.max(4,.2*s*m),0,7);g.fillStyle=p.c;g.fill();
+  });
+  const dx=X(s*z),dy=Y(s*x);
+  g.beginPath();g.moveTo(dx+9,dy);g.lineTo(dx-6,dy-7);g.lineTo(dx-6,dy+7);g.closePath();g.fillStyle='#17262b';g.fill();
+
+  [g,w,h]=setup('cam',.62);
+  const f=w/2,hy=h*.45;
+  g.fillStyle='#e4eff3';g.fillRect(0,0,w,hy);g.fillStyle='#dde2d3';g.fillRect(0,hy,w,h-hy);
+  posts.forEach(p=>{
+    const d=p.z-z,u=w/2+f*(p.x-x)/d,pw=f*.4/d;
+    g.fillStyle=p.c;g.fillRect(u-pw/2,hy-f*.8/d,pw,f*1.8/d);
+  });
+  line(g,w/2,0,w/2,h,'#17262b88',1,[4,5]);
+  g.fillStyle='#17262b';g.textAlign='left';g.fillText('centre',w/2+6,16);
+
+  [g,w,h]=setup('acc',.62);
+  const L=34,R=w-10,mid=h/2,k=(h/2-18)/16,T=q=>L+q/LOOP*(R-L);
+  [-10,0,10].forEach(v=>{
+    line(g,L,mid-v*k,R,mid-v*k,v?'#e0e7e7':'#9babae');
+    g.fillStyle='#52646a';g.textAlign='right';g.fillText(v,L-6,mid-v*k+4);
+  });
+  const acc=q=>-s*A*W*W*Math.sin(W*q);
+  g.beginPath();
+  for(let q=0;q<=LOOP;q+=.03){const b=mid-acc(q)*k;q?g.lineTo(T(q),b):g.moveTo(T(q),b)}
+  g.strokeStyle='#17678a';g.lineWidth=2.5;g.stroke();
+  line(g,T(t),8,T(t),h-22,'#17262b55');
+  g.beginPath();g.arc(T(t),mid-acc(t)*k,5,0,7);g.fillStyle='#17262b';g.fill();
+  g.fillStyle='#52646a';g.textAlign='right';g.fillText('time',R,h-6);
+}
+function update(){
+  const A=+amp.value,s=big.checked?2:1;
+  $('ampOut').textContent=A?`±${(A*s).toFixed(1)} m`:'none';
+  $('status').textContent=A
+    ?`The red post now shifts from side to side, giving a depth clue. Peak sideways acceleration is ${(A*s*W*W).toFixed(1)} m/s²${s===2?', twice that of the smaller world even though the camera view is the same.':'. That real-world measurement can set the map’s scale.'}`
+    :`The red post stays centred and the accelerometer reads zero.${s===2?' The world is twice as large, yet neither sensor reveals it.':' The drone has no way to tell this world from one twice as large.'}`;
+  draw();
+}
+function label(){play.textContent=running?'Pause':'Play'}
+function tick(now){
+  if(running){t=(t+Math.min(.05,(now-last)/1000))%LOOP;draw();requestAnimationFrame(tick)}
+  last=now;
+}
+function start(){last=performance.now();requestAnimationFrame(tick)}
+play.onclick=()=>{running=!running;label();if(running)start()};
+amp.oninput=update;big.onchange=update;addEventListener('resize',draw);
+label();update();if(running)start();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+.ex-node-graph { font: var(--t-s)/1.5 var(--ui); color: var(--text); }
+.ex-node-graph .ng-scroll { overflow-x: auto; border: var(--hair); border-radius: var(--r); background: var(--bg); }
+.ex-node-graph svg { display: block; margin: 0 auto; max-width: none; font-family: var(--ui); }
+.ex-node-graph .ng-node { cursor: pointer; outline: none; transition: opacity var(--med) var(--ease); }
+.ex-node-graph .ng-node rect { fill: var(--panel); stroke: var(--gc, var(--line2)); stroke-width: 1.25; transition: stroke var(--fast), fill var(--fast); }
+.ex-node-graph .ng-node:hover rect, .ex-node-graph .ng-node:focus-visible rect { stroke: var(--ink); }
+.ex-node-graph .ng-node.on rect { stroke: var(--hl); stroke-width: 2; fill: var(--hl-soft); }
+.ex-node-graph .ng-l { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.ex-node-graph .ng-s { font-size: 11px; fill: var(--sub); }
+.ex-node-graph .g0 { --gc: var(--c1); } .ex-node-graph .g1 { --gc: var(--c2); } .ex-node-graph .g2 { --gc: var(--c3); } .ex-node-graph .g3 { --gc: var(--c4); } .ex-node-graph .g4 { --gc: var(--c5); }
+.ex-node-graph .ng-group rect { fill: none; stroke: var(--gc); stroke-width: 1; stroke-dasharray: 5 4; }
+.ex-node-graph .ng-group text { font-size: 11px; font-weight: 600; fill: var(--gc); letter-spacing: .02em; }
+.ex-node-graph .ng-edge path { fill: none; stroke: var(--sub); stroke-width: 1.25; transition: opacity var(--med); }
+.ex-node-graph .ng-edge.back path { stroke-dasharray: 4 3; }
+.ex-node-graph .ng-edge text { font-size: 11px; fill: var(--sub); stroke: var(--bg); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; font-style: italic; }
+.ex-node-graph .ng-edge.on path { stroke: var(--hl); stroke-width: 2; }
+.ex-node-graph .ng-edge.on text { fill: var(--hl); font-weight: 600; font-style: normal; }
+.ex-node-graph .dim { opacity: .28; }
+.ex-node-graph .ng-ah { fill: var(--sub); } .ex-node-graph .ng-ah.on { fill: var(--hl); }
+.ex-node-graph .ng-info { min-height: 3.2em; padding: var(--s3) var(--s1) 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); align-items: baseline; }
+.ex-node-graph .ng-info b { color: var(--ink); font-size: var(--t); }
+.ex-node-graph .ng-hint { color: var(--faint); }
+.ex-node-graph .ng-p { color: var(--sub); background: var(--soft); padding: 1px 6px; border-radius: var(--r); font-size: 12px; }
+.ex-node-graph .ng-c { color: var(--sub); flex-basis: 100%; }

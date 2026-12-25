@@ -1,0 +1,34 @@
+.ex-math { border: var(--hair); border-radius: var(--r); background: var(--panel); padding: var(--s4); font: var(--t-s)/1.5 var(--ui); color: var(--text); }
+.ex-math-eq { overflow-x: auto; overflow-y: hidden; padding: var(--s3) 0; text-align: center; font-size: 1.35em; color: var(--ink); }
+.ex-math-eq .katex-display { margin: 0; }
+.ex-math-plain { font: 1.25em/1.6 var(--mono); }
+.ex-math .ex-t, .ex-math [data-t] { cursor: pointer; border-bottom: 2px solid var(--tc, var(--faint)); transition: opacity var(--fast); }
+.ex-math [data-k="0"] { --tc: var(--c1); } .ex-math [data-k="1"] { --tc: var(--c4); } .ex-math [data-k="2"] { --tc: var(--c2); }
+.ex-math [data-k="3"] { --tc: var(--c3); } .ex-math [data-k="4"] { --tc: var(--c5); }
+.ex-math [data-t][data-k="1"], .ex-math-chip[data-k="1"] i { border-bottom-style: dashed; }
+.ex-math [data-t][data-k="2"], .ex-math-chip[data-k="2"] i { border-bottom-style: dotted; }
+.ex-math [data-t][data-k="3"], .ex-math-chip[data-k="3"] i { border-bottom-style: double; border-bottom-width: 4px; }
+.ex-math [data-t][data-k="4"], .ex-math-chip[data-k="4"] i { border-bottom-style: dashed; border-bottom-width: 1px; }
+.ex-math [data-t][data-k] { color: var(--tc); }
+.ex-math [data-t] [data-t] { border-bottom: 0; }
+.ex-math.dim [data-t]:not(.on), .ex-math.dim .ex-math-chip:not(.on) { opacity: .3; }
+.ex-math [data-t].on { background: var(--soft2); }
+.ex-math-say { min-height: 3em; margin: var(--s2) 0; text-align: center; color: var(--text); }
+.ex-math-say b { color: var(--ink); }
+.ex-math-say span { color: var(--sub); }
+.ex-math-leg { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2) var(--s3); }
+.ex-math-chip { background: none; border: var(--hair); border-radius: var(--r); padding: 3px 8px; cursor: pointer; font: var(--t-xs)/1.4 var(--ui); color: var(--text); display: inline-flex; gap: 6px; align-items: center; }
+.ex-math-chip i { display: inline-block; width: 16px; height: 0; border-bottom: 2px solid var(--tc); }
+.ex-math-chip[data-k="0"] { --tc: var(--c1); } .ex-math-chip[data-k="1"] { --tc: var(--c4); } .ex-math-chip[data-k="2"] { --tc: var(--c2); }
+.ex-math-chip[data-k="3"] { --tc: var(--c3); } .ex-math-chip[data-k="4"] { --tc: var(--c5); }
+.ex-math-chip.on { border-color: var(--tc); color: var(--ink); }
+/* linked parts of a nearby figure: add data-ex-term="id" to any element (SVG shape or HTML) */
+.ex-lk { cursor: pointer; transition: opacity var(--fast); }
+svg .ex-lk:not(text) { stroke: var(--tc); stroke-width: 2; vector-effect: non-scaling-stroke; }
+svg text.ex-lk { fill: var(--tc); }
+svg .ex-lk[data-k="1"]:not(text) { stroke-dasharray: 6 3; } svg .ex-lk[data-k="2"]:not(text) { stroke-dasharray: 1.5 3.5; }
+svg .ex-lk[data-k="3"]:not(text) { stroke-dasharray: 10 3 2 3; } svg .ex-lk[data-k="4"]:not(text) { stroke-dasharray: 3 2; }
+.ex-lk[data-k="0"] { --tc: var(--c1); } .ex-lk[data-k="1"] { --tc: var(--c4); } .ex-lk[data-k="2"] { --tc: var(--c2); }
+.ex-lk[data-k="3"] { --tc: var(--c3); } .ex-lk[data-k="4"] { --tc: var(--c5); }
+.ex-lk.ex-dim { opacity: .3; }
+svg .ex-lk.on:not(text) { stroke-width: 4; }

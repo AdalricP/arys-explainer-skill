@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>node-graph</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const soft = {
+  nodes: [
+    { id: 'q', label: 'Your question', sub: 'plain text', detail: 'What you typed after "does X exist?"' },
+    { id: 'fan', label: 'soft-research', sub: 'SKILL.md', detail: 'Splits the question into 4 angles and starts one Sonnet searcher per angle.', path: 'skills/soft-research/SKILL.md', group: 'run' },
+    { id: 'd', label: 'direct', sub: 'Sonnet', group: 'run', detail: 'Searches for the thing by name.' },
+    { id: 'r', label: 'repos', sub: 'Sonnet', group: 'run', detail: 'Searches GitHub for code that does it.' },
+    { id: 'c', label: 'community', sub: 'Sonnet', group: 'run', detail: 'Searches forums, HN, Reddit.' },
+    { id: 'l', label: 'local', sub: 'Sonnet', group: 'run', detail: 'Greps your own folders and installed skills.' },
+    { id: 'm', label: 'merge.py', sub: 'ranks by agreement', detail: 'Candidates found by more searchers rank higher. No LLM.', path: 'skills/soft-research/merge.py' },
+    { id: 'a', label: 'Answer', sub: 'ranked list + links' }
+  ],
+  edges: [
+    { from: 'q', to: 'fan', label: 'triggers' },
+    { from: 'fan', to: 'd', label: 'spawns' }, { from: 'fan', to: 'r' }, { from: 'fan', to: 'c' }, { from: 'fan', to: 'l' },
+    { from: 'd', to: 'm', label: 'candidates' }, { from: 'r', to: 'm' }, { from: 'c', to: 'm' }, { from: 'l', to: 'm' },
+    { from: 'm', to: 'a', label: 'ranks' }
+  ],
+  groups: [{ id: 'run', label: 'in parallel' }]
+};
+const prim = {
+  nodes: [
+    { id: 'u', label: 'You', sub: 'need a tool' },
+    { id: 'use', label: 'use-primitive', sub: 'look up, run', detail: 'Finds an existing primitive in the index and runs it.', path: 'skills/05-primitives/use/' },
+    { id: 'idx', label: 'INDEX', sub: 'one line each', detail: 'One line per primitive. Read first, never the code.', path: 'skills/05-primitives/INDEX.md' },
+    { id: 'build', label: 'build-primitive', sub: 'write new', detail: 'Runs only when use-primitive finds nothing.', path: 'skills/05-primitives/build/' },
+    { id: 'sign', label: 'sign-off', sub: 'you approve', detail: 'You see it work before it is added.', path: 'scripts/sign_off.py' }
+  ],
+  edges: [
+    { from: 'u', to: 'use', label: 'asks' }, { from: 'use', to: 'idx', label: 'reads' },
+    { from: 'idx', to: 'use', label: 'no match' },
+    { from: 'use', to: 'build', label: 'falls back' }, { from: 'build', to: 'sign', label: 'submits' }, { from: 'sign', to: 'idx', label: 'adds line' }
+  ]
+};
+const repo = {
+  nodes: [
+    { id: 's', label: 'SKILL.md', sub: 'when to fire', group: 'a' }, { id: 'i', label: 'INDEX.md', sub: 'one line per block', group: 'a' },
+    { id: 'js', label: 'block.js', sub: 'draws it', group: 'b' }, { id: 'css', label: 'block.css', sub: 'tokens only', group: 'b' },
+    { id: 'p', label: 'page', sub: 'the explainer' }
+  ],
+  edges: [{ from: 's', to: 'i', label: 'points to' }, { from: 'i', to: 'js', label: 'picks' }, { from: 'i', to: 'css' },
+    { from: 'js', to: 'p', label: 'copied into' }, { from: 'css', to: 'p' }],
+  groups: [{ id: 'a', label: 'read first' }, { id: 'b', label: 'one block' }]
+};
+EX.stage('node-graph', [
+  { name: 'soft-research, left to right', render: el => EX.nodeGraph(el, soft) },
+  { name: 'highlighted route', render: el => EX.nodeGraph(el, soft, { path: ['q', 'fan', 'r', 'm', 'a'] }) },
+  { name: 'cycle (primitives), top-down', render: el => EX.nodeGraph(el, prim, { dir: 'TB', select: 'use' }) },
+  { name: 'groups', render: el => EX.nodeGraph(el, repo) }
+]);
+</script>
+</body>
+</html>

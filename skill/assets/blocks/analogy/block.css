@@ -1,0 +1,18 @@
+.ex-analogy { font-family: var(--ui); }
+.ex-analogy svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ex-analogy text { font-family: var(--ui); fill: var(--ink); }
+.ex-analogy-col { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; fill: var(--sub) !important; }
+.ex-analogy-node rect { fill: var(--panel); stroke: var(--line2); stroke-width: 1.5; transition: fill var(--fast), stroke var(--fast); }
+.ex-analogy-node text { font-size: 13px; }
+.ex-analogy-pair { cursor: pointer; }
+.ex-analogy-link { fill: none; stroke: var(--sub); stroke-width: 1.5; transition: stroke var(--fast), stroke-width var(--fast); }
+.ex-analogy-pair:hover .ex-analogy-node rect, .ex-analogy-pair.on .ex-analogy-node rect { fill: var(--hl-soft); stroke: var(--hl); }
+.ex-analogy-pair:hover .ex-analogy-link, .ex-analogy-pair.on .ex-analogy-link { stroke: var(--hl); stroke-width: 2.5; }
+.ex-analogy-break .ex-analogy-link { stroke-dasharray: 5 4; stroke: var(--hl); }
+.ex-analogy-break .ex-analogy-node rect { stroke-dasharray: 5 4; stroke: var(--hl); }
+.ex-analogy-x { stroke: var(--hl); stroke-width: 2.5; stroke-linecap: round; }
+.ex-analogy-note { margin-top: var(--s3); min-height: 44px; font: var(--t-s)/1.5 var(--ui); color: var(--sub); }
+.ex-analogy-note b { color: var(--ink); }
+.ex-analogy-key { display: flex; gap: var(--s4); flex-wrap: wrap; margin-top: var(--s2); font: var(--t-xs)/1.4 var(--ui); color: var(--sub); }
+.ex-analogy-key span::before { content: ""; display: inline-block; width: 22px; vertical-align: middle; margin-right: 6px; border-top: 2px solid var(--sub); }
+.ex-analogy-key .brk::before { border-top: 2px dashed var(--hl); }

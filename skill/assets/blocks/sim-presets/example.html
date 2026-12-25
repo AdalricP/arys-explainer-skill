@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sim-presets</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="../sim-canvas/block.css">
+<script src="../../base/base.js"></script>
+<script src="../sim-canvas/block.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.stage('sim-presets', [
+  { name: 'chain: wave meets a mass step', render: el => EX.simCanvas(el, EX.simPresets.chain) },
+  { name: 'AMM vs DMM at an interface', render: el => EX.simCanvas(el, EX.simPresets.dmm) },
+  { name: 'damped spring', render: el => EX.simCanvas(el, EX.simPresets.spring) }
+]);
+</script>
+</body>
+</html>

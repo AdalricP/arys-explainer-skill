@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>labelled-figure</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const P = EX.lfPart, S = EX.svg;
+function cell(svg) {
+  const a = (tag, at, id, line) => { const n = P(S(tag, at), id, line); svg.append(n); return n; };
+  a('ellipse', { cx: 350, cy: 190, rx: 190, ry: 150 }, 'mem');
+  for (let k = 0; k < 3; k++) a('path', { d: 'M' + (215 + k * 4) + ' ' + (110 + k * 9) + ' q30 -14 62 0' }, 'golgi', true);
+  for (let k = 0; k < 3; k++) a('path', { d: 'M215 ' + (240 + k * 12) + ' q10 -9 20 0 t20 0 t20 0 t20 0' }, 'er', true);
+  a('ellipse', { cx: 335, cy: 170, rx: 62, ry: 52 }, 'nuc');
+  a('circle', { cx: 325, cy: 168, r: 16 }, 'nucl');
+  a('ellipse', { cx: 440, cy: 262, rx: 38, ry: 20, transform: 'rotate(-20 440 262)' }, 'mito');
+  a('path', { d: 'M412 268 l8 -10 l8 10 l8 -10 l8 10 l8 -10', transform: 'rotate(-20 440 262)' }, 'mito', true);
+}
+function sink(svg) {
+  const a = (tag, at, id, line) => { const n = P(S(tag, at), id, line); svg.append(n); return n; };
+  for (let k = 0; k < 7; k++) a('rect', { x: 215 + k * 40, y: 80, width: 16, height: 190 }, 'fins');
+  a('rect', { x: 200, y: 270, width: 300, height: 26 }, 'base');
+  a('rect', { x: 290, y: 296, width: 120, height: 8 }, 'paste');
+  a('rect', { x: 290, y: 304, width: 120, height: 46 }, 'chip');
+  a('rect', { x: 150, y: 350, width: 400, height: 12 }, 'pcb');
+  [260, 350, 440].forEach(x => svg.append(S('path', { d: 'M' + x + ' 296v-30m-5 8l5 -8 5 8', class: 'ex-lf-l', stroke: 'var(--faint)', 'stroke-dasharray': '3 4' })));
+}
+EX.stage('labelled-figure', [
+  { name: 'animal cell', render: el => EX.labelledFigure(el, { viewBox: '0 0 700 380', draw: cell, parts: [
+      { id: 'golgi', label: 'Golgi', note: 'Packs and ships proteins.', at: [245, 112], side: 'l', y: 70 },
+      { id: 'nucl', label: 'Nucleolus', note: 'Builds ribosomes.', at: [320, 168], side: 'l', y: 170 },
+      { id: 'er', label: 'Rough ER', note: 'Folds proteins as they are made.', at: [250, 246], side: 'l', y: 300 },
+      { id: 'mem', label: 'Membrane', note: 'The cell edge; decides what gets in.', at: [470, 74], side: 'r', y: 40 },
+      { id: 'nuc', label: 'Nucleus', note: 'Holds the DNA.', at: [385, 150], side: 'r', y: 130 },
+      { id: 'mito', label: 'Mitochondrion', note: 'Turns food into usable energy.', at: [455, 255], side: 'r', y: 320 }] }) },
+  { name: 'heat sink on a chip', render: el => EX.labelledFigure(el, { viewBox: '0 0 700 380', draw: sink, parts: [
+      { id: 'fins', label: 'Fins', note: 'More surface for air to carry heat away.', at: [463, 150], side: 'r', y: 80 },
+      { id: 'base', label: 'Base plate', note: 'Spreads heat sideways into the fins.', at: [480, 283], side: 'r', y: 200 },
+      { id: 'paste', label: 'Thermal paste', note: 'Fills tiny air gaps: the interface where heat gets stuck.', at: [350, 300], side: 'l', y: 290 },
+      { id: 'chip', label: 'Chip', note: 'The heat source.', at: [330, 330], side: 'l', y: 328 },
+      { id: 'pcb', label: 'Circuit board', note: 'Barely helps cool.', at: [200, 356], side: 'l', y: 366 }] }) }
+]);
+</script>
+</body>
+</html>

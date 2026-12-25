@@ -1,0 +1,13 @@
+.ex-hover-note { font: var(--t)/1.7 var(--font); color: var(--text); }
+.ex-hover-note p { margin: 0 0 var(--s4); scroll-margin-top: 80px; }
+.ex-hover-note b { color: var(--ink); font-weight: 700; }
+.ex-hover-note i { color: var(--ink); }
+.ex-hover-note mark { background: var(--hl-soft); color: var(--ink); padding: 0 2px; border-radius: 2px; }
+.ex-hover-note-term { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: var(--ink); cursor: help; border-bottom: 1.5px dotted var(--sub); transition: background var(--fast); }
+.ex-hover-note-term:hover, .ex-hover-note-term.on { background: var(--hl-soft); border-bottom-color: var(--hl); }
+.ex-hover-note-flash { animation: ex-hn-flash 1.4s var(--ease); }
+@keyframes ex-hn-flash { 0%, 60% { background: var(--hl-soft); } 100% { background: transparent; } }
+.ex-hover-note-tip { position: fixed; z-index: 150; max-width: min(280px, calc(100vw - 24px)); background: var(--ink); color: var(--bg); border-radius: var(--r); padding: var(--s2) var(--s3); font: var(--t-s)/1.45 var(--ui); display: none; }
+.ex-hover-note-tip.on { display: block; }
+.ex-hover-note-tip a { color: var(--bg); display: block; margin-top: 4px; font-size: var(--t-xs); opacity: .75; }
+.ex-hover-note-tip a:hover { opacity: 1; color: var(--bg); }

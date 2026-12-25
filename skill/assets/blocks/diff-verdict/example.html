@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>diff-verdict</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.stage('diff-verdict', [
+  { name: 'only intent differs', render: el => EX.diffVerdict(el, { id: 'soft-vs-novelty', a: 'novelty-check', b: 'soft-research', aspects: [
+      { name: 'inputs', a: 'a question in words', b: 'a question in words' },
+      { name: 'mechanism', a: 'split → search in parallel → judge', b: 'split → search in parallel → judge' },
+      { name: 'output', a: 'verdict + closest prior work', b: 'ranked list + links', mark: 'intent', note: 'same hits, framed for a different question' },
+      { name: 'intent', a: 'is this idea novel?', b: 'does a tool already exist?' },
+      { name: 'cost', a: 'a few subagents, minutes', b: 'a few subagents, minutes' }] }, { buttons: true }) },
+  { name: 'explainer v0 → v1', render: el => EX.diffVerdict(el, { id: 'explainer-v1', a: 'v0', b: 'v1', aspects: [
+      { name: 'inputs', a: 'the user asks', b: 'the user asks, or Claude sees they would be lost' },
+      { name: 'mechanism', a: 'one kit.js, 3 jobs, always a page', b: 'gate → index → picked blocks' },
+      { name: 'output', a: 'explainer page', b: 'bullets first, page in normal or compare mode' },
+      { name: 'intent', a: 'the user gets it fast', b: 'the user gets it fast' },
+      { name: 'cost', a: '~6.2k tokens if kit.js is read', b: 'index + 12-line heads (guess)', note: 'v1 number is a guess until measured' }] }, { buttons: true }) },
+  { name: 'AMM vs DMM, no buttons', render: el => EX.diffVerdict(el, { a: 'AMM', b: 'DMM', aspects: [
+      { name: 'inputs', a: 'phonon spectra of both sides', b: 'phonon spectra of both sides' },
+      { name: 'mechanism', a: 'specular: angle kept, Snell refraction', b: 'diffuse: direction forgotten, scatter anywhere' },
+      { name: 'split set by', a: 'acoustic impedance Z = ρv', b: 'density of states × speed' },
+      { name: 'output', a: 'transmission coefficient', b: 'transmission coefficient' },
+      { name: 'goal', a: 'predict interface conductance', b: 'predict interface conductance' }] }) },
+  { name: 'no real difference', render: el => EX.diffVerdict(el, { id: 'notify', a: 'notify skill', b: 'hand-rolled ping', aspects: [
+      { name: 'inputs', a: 'one short line', b: 'one short line' },
+      { name: 'mechanism', a: 'PushNotification tool', b: 'PushNotification tool' },
+      { name: 'output', a: 'phone + desktop ping', b: 'phone + desktop ping' },
+      { name: 'cost', a: 'one tool call', b: 'one tool call' }] }, { buttons: true }) }
+]);
+</script>
+</body>
+</html>

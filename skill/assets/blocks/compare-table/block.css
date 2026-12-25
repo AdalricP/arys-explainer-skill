@@ -1,0 +1,32 @@
+/* compare-table: hairline matrix, pick column tinted + "✓ pick" label; best ▲ / guess ~ italic / unknown ? / worst ▼. Tokens only. */
+.ex-compare-table { font: var(--t-s)/1.45 var(--ui); color: var(--text); }
+.ex-compare-table .scroll { overflow-x: auto; }
+.ex-compare-table table { border-collapse: separate; border-spacing: 0; width: 100%; }
+.ex-compare-table th, .ex-compare-table td { text-align: left; vertical-align: top; padding: var(--s2) var(--s3); border-bottom: var(--hair); }
+.ex-compare-table thead th { vertical-align: bottom; border-bottom: 1px solid var(--line2); }
+.ex-compare-table .opt .nm { font-weight: 600; color: var(--ink); }
+.ex-compare-table .opt .sub { font: var(--t-xs)/1.35 var(--ui); color: var(--sub); font-weight: 400; }
+.ex-compare-table .pk { display: block; font: 600 var(--t-xs)/1.2 var(--ui); color: var(--ink); margin-bottom: 2px; }
+.ex-compare-table .rn { font-weight: 500; color: var(--sub); min-width: 6.5em; max-width: 10em; position: sticky; left: 0; background: var(--bg); z-index: 1; }
+.ex-compare-table thead .corner { position: sticky; left: 0; background: var(--bg); z-index: 1; }
+.ex-compare-table .pick { background: var(--soft); }
+.ex-compare-table thead th.pick { box-shadow: inset 0 2px 0 var(--ink); }
+.ex-compare-table td .g { display: inline-block; width: 1.1em; font-family: var(--mono); font-size: 11px; color: var(--sub); }
+.ex-compare-table td.q-best .v { color: var(--ink); font-weight: 600; }
+.ex-compare-table .q-best .g { color: var(--ok); }
+.ex-compare-table td.q-guess .v { font-style: italic; color: var(--sub); text-decoration: underline dotted var(--faint); text-underline-offset: 3px; }
+.ex-compare-table td.q-unknown .v { color: var(--faint); }
+.ex-compare-table .q-unknown .g { color: var(--faint); }
+.ex-compare-table td.q-bad .v { color: var(--hl); }
+.ex-compare-table .q-bad .g { color: var(--hl); }
+.ex-compare-table td[title] { cursor: help; }
+.ex-compare-table .acts td, .ex-compare-table .acts th { border-bottom: 0; padding-top: var(--s3); }
+.ex-compare-table .acts button { font: 500 var(--t-xs)/1 var(--ui); padding: 7px 12px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--panel); color: var(--ink); cursor: pointer; }
+.ex-compare-table .acts button:hover { border-color: var(--ink); }
+.ex-compare-table .acts button.rec { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ex-compare-table .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s4); margin-top: var(--s3); }
+.ex-compare-table .why { color: var(--text); }
+.ex-compare-table .why b { color: var(--ink); font-weight: 600; }
+.ex-compare-table .key { display: flex; gap: var(--s3); font-size: var(--t-xs); color: var(--sub); }
+.ex-compare-table .key .g { font-family: var(--mono); margin-right: 3px; }
+.ex-compare-table th.opt { min-width: 132px; }

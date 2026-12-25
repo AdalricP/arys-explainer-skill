@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>decision-tree</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const fork = {
+  id: 'explainer-base', q: 'Fork visual-explainer or build our own?', hint: 'for the explainer skill',
+  choices: [
+    { label: 'Fork it', tag: '1 day', suggested: true, result: 'Start from its kit.css and diagrams; MIT, so we can keep and change it.',
+      next: { id: 'fork-how', q: 'Keep its look?', choices: [
+        { label: 'Yes, as is', result: 'Fast, but pages look like theirs, not your blog.' },
+        { label: 'Restyle to blog theme', tag: '+2 h', result: 'Swap tokens for white/slate/red; day and night both work.', suggested: true } ] } },
+    { label: 'Build our own', tag: '1 week', result: 'Exact look you want, but every diagram type is written from zero.' },
+    { label: 'Use walkthrough', tag: 'n/a', result: 'No licence file, so we can read it for ideas but never copy code.' }
+  ]
+};
+const yn = { id: 'rerun', q: 'Re-run the 4 searchers?', hint: 'merge.py found only 2 candidates', choices: [
+  { label: 'Yes', result: 'Costs 4 more Sonnet calls; widens angles to "papers" and "forums".', tag: '~$0.08' },
+  { label: 'No', result: 'Answer ships now with 2 candidates and a note that coverage is thin.', tag: 'free', suggested: true } ] };
+const model = { id: 'model', q: 'Which model for the searchers?', choices: [
+  { label: 'Sonnet', suggested: true, tag: '$', result: 'Good enough for search + summary; runs 4 in parallel quickly.' },
+  { label: 'Haiku', tag: '¢', result: 'Cheapest, but misses repo READMEs more often.' },
+  { label: 'Opus', tag: '$$$', result: 'Best reading, slow, and 4 at once is costly.',
+    next: { id: 'opus-limit', q: 'Cap how many?', choices: [ { label: 'Opus for merge only', result: 'One careful pass over Sonnet output.' }, { label: 'All 4', result: 'About 5x the cost of Sonnet.' } ] } } ] };
+EX.stage('decision-tree', [
+  { name: 'nested, folded', render: el => EX.decisionTree(el, fork) },
+  { name: 'nested, all open', render: el => EX.decisionTree(el, fork, { open: 'all' }) },
+  { name: 'yes / no', render: el => EX.decisionTree(el, yn) },
+  { name: 'three-way', render: el => EX.decisionTree(el, model, { open: 'all' }) }
+]);
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>onion-diff</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const v0v1 = {
+  a: { name: 'explainer v0', nodes: [
+      { id: 'ask', label: 'the user asks' },
+      { id: 'skill', label: 'SKILL.md' },
+      { id: 'kit', label: 'kit.js · 3 jobs in one file', note: '~6.2k tokens + kit.css ~3.3k if read' },
+      { id: 'page', label: 'explainer page' },
+      { id: 'inbox', label: 'app inbox' }],
+    edges: [
+      { from: 'ask', to: 'skill', label: 'fires' },
+      { from: 'skill', to: 'kit', label: 'reads whole kit' },
+      { from: 'kit', to: 'page', label: 'builds' },
+      { from: 'page', to: 'inbox', label: 'answers go to' }] },
+  b: { name: 'explainer v1', nodes: [
+      { id: 'ask', label: 'the user asks' },
+      { id: 'gate', label: 'gate: worth a page?', note: 'skip if temporary or checkable without the user' },
+      { id: 'chat', label: '1–2 lines in chat' },
+      { id: 'skill', label: 'SKILL.md' },
+      { id: 'index', label: 'blocks/INDEX.md', note: 'one line per block' },
+      { id: 'blocks', label: 'picked blocks only' },
+      { id: 'page', label: 'page · normal or compare mode' },
+      { id: 'claude', label: 'Claude, this session' }],
+    edges: [
+      { from: 'ask', to: 'gate', label: 'fires' },
+      { from: 'gate', to: 'chat', label: 'no' },
+      { from: 'gate', to: 'skill', label: 'yes' },
+      { from: 'skill', to: 'index', label: 'reads' },
+      { from: 'index', to: 'blocks', label: 'copies' },
+      { from: 'blocks', to: 'page', label: 'builds' },
+      { from: 'page', to: 'claude', label: 'EX.send' }] }
+};
+const ammdmm = {
+  a: { name: 'AMM', nodes: [
+      { id: 'inc', label: 'phonon in', x: 70, y: 40 },
+      { id: 'z', label: 'Z = ρv each side', x: 400, y: 30, note: 'acoustic impedance mismatch sets reflect vs transmit' },
+      { id: 'face', label: 'interface', x: 235, y: 170, note: 'AMM: perfectly smooth, waves keep their angle' },
+      { id: 'refl', label: 'reflected · mirror angle', x: 70, y: 300 },
+      { id: 'trans', label: 'transmitted · Snell angle', x: 400, y: 300 }],
+    edges: [
+      { from: 'inc', to: 'face', label: 'hits' },
+      { from: 'z', to: 'face', label: 'sets split' },
+      { from: 'face', to: 'refl', label: 'specular' },
+      { from: 'face', to: 'trans', label: 'refracts' }] },
+  b: { name: 'DMM', nodes: [
+      { id: 'inc', label: 'phonon in', x: 70, y: 40 },
+      { id: 'dos', label: 'density of states', x: 430, y: 112, note: 'side with more states (× speed) takes more phonons' },
+      { id: 'face', label: 'interface', x: 235, y: 170, note: 'DMM: fully rough, phonon forgets where it came from' },
+      { id: 'refl', label: 'back-scattered · any angle', x: 70, y: 300 },
+      { id: 'trans', label: 'transmitted · any angle', x: 400, y: 300 }],
+    edges: [
+      { from: 'inc', to: 'face', label: 'hits' },
+      { from: 'dos', to: 'face', label: 'sets split' },
+      { from: 'face', to: 'refl', label: 'diffuse' },
+      { from: 'face', to: 'trans', label: 'diffuse' }] }
+};
+const veOurs = {
+  a: { name: 'visual-explainer', nodes: [
+      { id: 'req', label: 'request' },
+      { id: 'skill', label: 'SKILL.md + references' },
+      { id: 'src', label: 'write .src.html with ve- tags' },
+      { id: 'render', label: 'render.mjs: draw + browser check' },
+      { id: 'page', label: 'page.html' },
+      { id: 'ask', label: 've-ask → reply pasted / MCP' }],
+    edges: [
+      { from: 'req', to: 'skill', label: 'loads' },
+      { from: 'skill', to: 'src', label: 'writes' },
+      { from: 'src', to: 'render', label: 'renders' },
+      { from: 'render', to: 'page', label: 'outputs' },
+      { from: 'page', to: 'ask', label: 'reader picks' }] },
+  b: { name: 'ours', nodes: [
+      { id: 'req', label: 'request' },
+      { id: 'gate', label: 'gate: worth a page?' },
+      { id: 'skill', label: 'SKILL.md (short)' },
+      { id: 'index', label: 'blocks/INDEX.md' },
+      { id: 'copy', label: 'copy picked blocks' },
+      { id: 'page', label: 'page.html' },
+      { id: 'ask', label: 'EX.send → clipboard → Claude' }],
+    edges: [
+      { from: 'req', to: 'gate', label: 'fires' },
+      { from: 'gate', to: 'skill', label: 'yes' },
+      { from: 'skill', to: 'index', label: 'reads' },
+      { from: 'index', to: 'copy', label: 'picks' },
+      { from: 'copy', to: 'page', label: 'builds' },
+      { from: 'page', to: 'ask', label: 'reader picks' }] }
+};
+const softNovel = {
+  a: { name: 'ARIS novelty-check', nodes: [
+      { id: 'in', label: 'research idea' },
+      { id: 'split', label: '3–5 core claims' },
+      { id: 'search', label: 'search web + papers' },
+      { id: 'judge', label: 'is it novel? (2nd model)' },
+      { id: 'out', label: 'verdict + closest work' }],
+    edges: [
+      { from: 'in', to: 'split', label: 'splits into' },
+      { from: 'split', to: 'search', label: 'each searched' },
+      { from: 'search', to: 'judge', label: 'hits' },
+      { from: 'judge', to: 'out', label: 'writes' }] },
+  b: { name: 'soft-research', nodes: [
+      { id: 'in', label: 'thing to build' },
+      { id: 'split', label: '4 search angles' },
+      { id: 'search', label: 'search web + papers' },
+      { id: 'judge', label: 'does a tool exist?' },
+      { id: 'out', label: 'ranked list + links' }],
+    edges: [
+      { from: 'in', to: 'split', label: 'splits into' },
+      { from: 'split', to: 'search', label: 'each searched' },
+      { from: 'search', to: 'judge', label: 'hits' },
+      { from: 'judge', to: 'out', label: 'writes' }] }
+};
+EX.stage('onion-diff', [
+  { name: 'explainer v0 → v1', render: el => EX.onionDiff(el, v0v1) },
+  { name: 'AMM vs DMM (positioned)', render: el => EX.onionDiff(el, ammdmm) },
+  { name: 'visual-explainer vs ours', render: el => EX.onionDiff(el, veOurs) },
+  { name: 'only intent differs', render: el => EX.onionDiff(el, softNovel) }
+]);
+</script>
+</body>
+</html>

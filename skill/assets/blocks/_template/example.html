@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>_template</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.stage('_template', [
+  { name: 'basic', render: el => EX.template(el, { title: 'Title', line: 'One line under it.' }) },
+  { name: 'long line', render: el => EX.template(el, { title: 'Longer', line: 'A longer line that wraps on a phone, so the block is checked at narrow widths too.' }) }
+]);
+</script>
+</body>
+</html>

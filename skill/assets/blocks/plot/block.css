@@ -1,0 +1,18 @@
+.ex-plot { font: var(--t-s)/1.4 var(--ui); color: var(--text); }
+.ex-plot-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: 0 0 var(--s2); font-size: var(--t-xs); color: var(--sub); }
+.ex-plot-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.ex-plot-svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.ex-plot-svg text { font: 11px var(--ui); fill: var(--sub); }
+.ex-plot-svg .ex-plot-axis { stroke: var(--line2); fill: none; }
+.ex-plot-svg .ex-plot-grid { stroke: var(--line); stroke-width: 1; }
+.ex-plot-svg .ex-plot-lab { fill: var(--text); }
+.ex-plot-svg .ex-plot-guide { stroke: var(--faint); stroke-dasharray: 2 3; }
+.ex-plot-svg .ex-plot-box { fill: var(--panel); stroke: var(--line2); }
+.ex-plot-svg .ex-plot-box text { stroke: none; fill: var(--ink); font-family: var(--mono); font-size: 11px; }
+.ex-plot-svg .ex-plot-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ex-plot-svg .ex-plot-mk { stroke: var(--bg); stroke-width: 1.2; }
+.ex-plot .s1 { stroke: var(--c1); } .ex-plot .s2 { stroke: var(--c2); } .ex-plot .s3 { stroke: var(--c3); }
+.ex-plot .s4 { stroke: var(--c4); } .ex-plot .s5 { stroke: var(--c5); } .ex-plot .shl { stroke: var(--hl); } .ex-plot .sink { stroke: var(--ink); }
+.ex-plot .f1 { fill: var(--c1); } .ex-plot .f2 { fill: var(--c2); } .ex-plot .f3 { fill: var(--c3); }
+.ex-plot .f4 { fill: var(--c4); } .ex-plot .f5 { fill: var(--c5); } .ex-plot .fhl { fill: var(--hl); } .ex-plot .fink { fill: var(--ink); }
+.ex-plot-svg .ex-plot-mk.f1, .ex-plot-svg .ex-plot-mk.f2, .ex-plot-svg .ex-plot-mk.f3, .ex-plot-svg .ex-plot-mk.f4, .ex-plot-svg .ex-plot-mk.f5, .ex-plot-svg .ex-plot-mk.fhl, .ex-plot-svg .ex-plot-mk.fink { stroke: var(--bg); }

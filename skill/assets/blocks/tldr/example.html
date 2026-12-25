@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tldr</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.stage('tldr', [
+  { name: 'primitives skill', render: el => EX.tldr(el, {
+      answer: 'The primitives skill turns a *messy script* into a *tested, reusable tool*, and nothing ships until you sign it off.',
+      sub: 'Read this far and you can stop.',
+      why: [{ k: 'Why', v: 'Swarm work left scripts nobody trusts.' }, { k: 'How', v: 'Build, test on real data, then you sign off.' }, { k: 'Cost', v: 'One sign-off click per tool.' }] }) },
+  { name: 'no why row', render: el => EX.tldr(el, { answer: 'Heat at an interface behaves like *light at a window*: some passes, some bounces back.' }) },
+  { name: 'two reasons', render: el => EX.tldr(el, {
+      answer: 'Materials science is the *bottleneck* under chips, batteries and solar.',
+      why: [{ k: 'Chips', v: 'Better silicon-grade material or no next node.' }, { k: 'Energy', v: 'Cells and batteries are materials problems.' }] }) }
+]);
+</script>
+</body>
+</html>

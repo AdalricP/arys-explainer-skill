@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE</title>
+<!-- paste the tags add_blocks.py printed (always theme.css, base.js, chat-button) -->
+<link rel="stylesheet" href="ex/theme.css">
+<link rel="stylesheet" href="ex/chat-button.css">
+<script src="ex/base.js"></script>
+<script src="ex/chat-button.js"></script>
+</head>
+<body>
+<main class="ex-page">
+  <h1>TITLE</h1>
+  <p class="ex-meta">WHAT IT'S FOR: one line, in the user's words.</p>
+
+  <!-- what's behind it: the files / data / idea this rests on; one or two lines, links to real paths -->
+  <p>BEHIND IT</p>
+
+  <!-- main media: the one picture that shows the mechanism (a block). Give clickable bits data-ex-part="name". -->
+  <figure id="main"></figure>
+
+  <!-- parts / variables explained: short, one per part, same names as the picture -->
+  <h2>Parts</h2>
+  <dl>
+    <dt data-ex-part="PART">PART</dt><dd>what it does, one line</dd>
+  </dl>
+
+  <!-- fill with: python3 <skill>/scripts/cost.py <blocks…> -->
+  <details class="ex-cost"><summary>what Claude read</summary>COST LINE</details>
+</main>
+<script>
+EX.theme();
+// EX.<block>(document.getElementById('main'), {...});
+EX.chatButton(document.querySelector('main'));
+</script>
+</body>
+</html>

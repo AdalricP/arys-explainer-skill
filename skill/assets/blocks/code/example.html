@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+const MERGE = `def merge(reports):
+    groups = []
+    for rep in reports:
+        angle = rep.get("angle") or "?"
+        for pos, c in enumerate(rep.get("candidates") or []):
+            u, ns = norm_url(c.get("url")), name_keys(c.get("name"))
+            if not u and not ns:
+                continue
+            repo, is_root = gh_repo(u)
+            hit = dict(c, angle=angle, pos=pos)
+
+            def same(g):
+                if u and u in g["urls"]:
+                    return True
+                if ns & g["names"]:
+                    return True
+                return bool(repo and ((is_root and repo in g["repos"]) or repo in g["roots"]))
+
+            match = [g for g in groups if same(g)]
+            if match:
+                g = match[0]
+            else:
+                g = {"urls": set(), "names": set(), "hits": []}
+                groups.append(g)
+            g["hits"].append(hit)
+
+    out = []
+    for g in groups:
+        hits = g["hits"]
+        angles = sorted({h["angle"] for h in hits})
+        best = min(hits, key=lambda h: (FIT_ORDER.get(h.get("fit"), 3), h["pos"]))
+        out.append({
+            "name": best.get("name"),
+            "agreement": len(angles),
+            "_key": (-len(angles), FIT_ORDER.get(best.get("fit"), 3), min(h["pos"] for h in hits)),
+        })
+    out.sort(key=lambda r: r["_key"])
+    return out`;
+const SEND = `EX.send = function (msg) {
+  const text = String(msg);
+  const done = () => EX.toast('Copied. Paste to Claude');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => EX.toast('Tell Claude: ' + text));
+  } else { EX.toast('Tell Claude: ' + text); }
+  document.dispatchEvent(new CustomEvent('ex:send', { detail: { text: text } }));
+};`;
+const HOEF = `import math
+
+def hoeffding_n(eps, delta, lo=0.0, hi=1.0):
+    """Samples needed so the sample mean is within eps of the true mean
+    with probability >= 1 - delta (values bounded in [lo, hi])."""
+    if eps <= 0 or not 0 < delta < 1:
+        raise ValueError("need eps > 0 and 0 < delta < 1")
+    width = hi - lo
+    n = width ** 2 * math.log(2 / delta) / (2 * eps ** 2)
+    return math.ceil(n)   # round up: can't take 737.8 samples`;
+const MARK = `def parse_marker(body):
+    """\`name(args) -> var\` -> (name, args, var or None)."""
+    var = None
+    if "->" in body.rsplit(")", 1)[-1]:
+        body, var = [part.strip() for part in body.rsplit("->", 1)]
+    if "(" in body and body.endswith(")"):
+        return body[:body.index("(")].strip(), body[body.index("(") + 1:-1], var
+    return body, "", var`;
+EX.stage('code', [
+  { name: 'merge.py: rank by agreement', render: el => EX.code(el, { code: MERGE, lang: 'py', title: '01-soft-research/scripts/merge.py (trimmed)',
+      hl: ['34-35', 37], fold: [{ from: 7, to: 9, label: 'skip empties' }, { from: 12, to: 17, label: 'same-candidate test' }],
+      notes: { 3: 'One report per subagent angle (web, repo, docs...).', 30: 'agreement = how many distinct angles found this candidate.', 35: 'Sort key: most angles first, then best fit, then best list position.' } }) },
+  { name: 'EX.send (js)', render: el => EX.code(el, { code: SEND, lang: 'js', title: 'base/base.js', hl: [4, 5],
+      notes: { 4: 'Clipboard is the interim transport; one place to swap for a direct line.', 7: 'Pages can listen for ex:send too.' } }) },
+  { name: 'Hoeffding sample size', render: el => EX.code(el, { code: HOEF, lang: 'python', title: 'hoeffding_n.py', hl: ['9-10'],
+      notes: { 9: 'ln(2/delta): the 2 is for a two-sided bound.', 10: 'hoeffding_n(0.05, 0.05) = 738.' } }) },
+  { name: 'swap_in.py: parse_marker, start at 171', render: el => EX.code(el, { code: MARK, lang: 'py', title: '05-primitives/scripts/swap_in.py', start: 171, hl: [175, 176], notes: { 176: 'Everything after the last ")" decides if a "-> var" is present.' } }) },
+  { name: 'other languages', render: el => {
+      const box = EX.el('div'); box.style.cssText = 'display:grid;gap:12px';
+      el.append(box);
+      EX.code(box, { code: 'set -e\nfor f in runs/*/answer.md; do\n  echo "== $f" # show name\n  head -n 3 "$f" | grep -v --quiet "^$" || true\ndone', lang: 'sh', title: 'sh' }, { copy: false });
+      EX.code(box, { code: '{\n  "angle": "repo",\n  "candidates": [{ "name": "pi", "fit": "direct", "pos": 0, "ok": true, "n": null }]\n}', lang: 'json', title: 'json' }, { copy: false });
+      EX.code(box, { code: '.ex-code-hl { background: var(--hl-soft); }\n@media (max-width: 520px) { .ex-code { font-size: 12px; } }', lang: 'css', title: 'css' }, { copy: false });
+      EX.code(box, { code: '<!-- one slot -->\n<div class="ex-slot" id="a">\n  <button type="button">Chat</button>\n</div>\nconst x: number = 3;', lang: 'html', title: 'html' }, { copy: false });
+      EX.code(box, { code: 'type Hit = { angle: string; pos: number };\nconst top = (h: Hit[]): Hit | undefined => h[0];', lang: 'ts', title: 'ts' }, { copy: false });
+      return box; } }
+]);
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How binary search works</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1d2a2f;--mute:#5d6b70;--line:#cfd3cc;--card:#fffefa;--mid:#c8461e;--found:#1f7a4d;--range:#d9e8e6}
+@media (prefers-color-scheme:dark){:root{--bg:#141b1e;--ink:#e8ebe6;--mute:#9aa8ab;--line:#36444a;--card:#1c262a;--mid:#f08a5d;--found:#5cc38e;--range:#274046}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:800px;margin:0 auto;padding:48px 20px 72px}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:1.35rem;margin:44px 0 10px}
+p{margin:0 0 14px;max-width:66ch}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin:28px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{cursor:pointer}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+.scroll{overflow-x:auto;margin:20px 0 12px}
+#cells{display:grid;grid-template-columns:repeat(15,minmax(40px,1fr));gap:4px;min-width:656px;padding:2px}
+.cell{text-align:center;font-variant-numeric:tabular-nums}
+.val{border:2px solid transparent;background:var(--range);border-radius:6px;padding:9px 0;font-weight:650;transition:opacity .2s}
+.idx{font-size:.75rem;color:var(--mute)}
+.tag{font-size:.75rem;font-weight:700;height:1.4em;color:var(--mid)}
+.out .val{opacity:.3;background:transparent;border-color:var(--line)}
+.mid .val{border-color:var(--mid)}
+.found .val{border-color:var(--found);background:var(--found);color:var(--bg)}
+.found .tag{color:var(--found)}
+#msg{min-height:3.3em;margin:0}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,monospace}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.9rem;color:var(--mute)}
+li{margin-bottom:8px;max-width:64ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>How binary search works</h1>
+<p>Binary search finds a value in a <strong>sorted</strong> list by checking the middle item. If the middle is too small, the target can only be to its right; if too large, only to its left. Either way, about half of the remaining items are ruled out by one comparison. Repeat until you find the value or run out of items.</p>
+
+<section class="demo" aria-label="Interactive binary search">
+<div class="row">
+<label for="target">Search for</label>
+<select id="target"></select>
+<button class="main" id="step">Next step</button>
+<button id="reset">Reset</button>
+</div>
+<div class="scroll" tabindex="0" aria-label="Sorted list of 15 numbers"><div id="cells"></div></div>
+<p id="msg" aria-live="polite"></p>
+</section>
+
+<h2>The algorithm</h2>
+<p>Two indexes, <code>lo</code> and <code>hi</code>, mark the range where the target could still be.</p>
+<pre><code>def binary_search(items, target):
+    lo, hi = 0, len(items) - 1
+    while lo &lt;= hi:
+        mid = lo + (hi - lo) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] &lt; target:
+            lo = mid + 1      # discard the left half
+        else:
+            hi = mid - 1      # discard the right half
+    return -1                 # range is empty: not found</code></pre>
+<p>It is correct because one fact stays true throughout: if the target is in the list, it lies between <code>lo</code> and <code>hi</code>. When that range is empty, the target isn't there.</p>
+
+<h2>Why it is fast</h2>
+<p>Doubling the list adds only one more check in the worst case, so the running time is O(log n). A linear scan is O(n).</p>
+<table>
+<thead><tr><th scope="col">Items</th><th scope="col">Linear scan, worst case</th><th scope="col">Binary search, worst case</th></tr></thead>
+<tbody>
+<tr><td>15</td><td>15</td><td>4</td></tr>
+<tr><td>1,000</td><td>1,000</td><td>10</td></tr>
+<tr><td>1,000,000</td><td>1,000,000</td><td>20</td></tr>
+<tr><td>1,000,000,000</td><td>1,000,000,000</td><td>30</td></tr>
+</tbody>
+</table>
+
+<h2>Common pitfalls</h2>
+<ul>
+<li><strong>Unsorted data.</strong> The comparison no longer tells you which half to discard, so results can be wrong.</li>
+<li><strong>Not moving past the middle.</strong> In this version, setting <code>lo = mid</code> instead of <code>mid + 1</code> can loop forever.</li>
+<li><strong>Stopping too early.</strong> With an inclusive <code>hi</code>, using <code>lo &lt; hi</code> skips the last remaining item.</li>
+<li><strong>Integer overflow.</strong> In languages with fixed-size integers, <code>(lo + hi) / 2</code> can overflow. <code>lo + (hi - lo) / 2</code> avoids that for valid array indexes.</li>
+<li><strong>Duplicates.</strong> This version returns any matching position, not necessarily the first.</li>
+</ul>
+<p>If you only search once, sorting first usually costs more than a simple scan. Binary search pays off when the data is already sorted or you will search it many times.</p>
+</main>
+<script>
+const data=[3,8,12,17,21,26,34,39,45,52,58,63,71,80,94];
+const $=id=>document.getElementById(id);
+let lo,hi,mid,count,done;
+[...data,40,100].forEach(v=>{
+  const o=document.createElement('option');
+  o.value=v;o.textContent=data.includes(v)?v:v+' (not in list)';
+  $('target').append(o);
+});
+$('target').value=58;
+function draw(found){
+  $('cells').innerHTML=data.map((v,i)=>{
+    const c=i===mid?(found?'found':'mid'):'';
+    const out=(i<lo||i>hi)?'out':'';
+    return `<div class="cell ${c} ${out}"><div class="tag">${i===mid?(found?'found':'mid'):''}</div><div class="val">${v}</div><div class="idx">${i}</div></div>`;
+  }).join('');
+  $('step').disabled=done;
+}
+function reset(){
+  lo=0;hi=data.length-1;mid=-1;count=0;done=false;
+  $('msg').textContent='All 15 items are possible. Press Next step to check the middle one.';
+  draw(false);
+}
+function step(){
+  if(done)return;
+  const t=Number($('target').value);
+  mid=lo+Math.floor((hi-lo)/2);count++;
+  const v=data[mid];let text=`Check ${count}: index ${mid} holds ${v}. `;
+  if(v===t){
+    done=true;
+    text+=`That is the target, found in ${count} ${count===1?'check':'checks'}.`;
+  }else{
+    if(v<t){lo=mid+1;text+=`${v} is less than ${t}, so discard it and everything to its left. `;}
+    else{hi=mid-1;text+=`${v} is greater than ${t}, so discard it and everything to its right. `;}
+    const left=hi-lo+1;
+    if(left<=0){done=true;text+=`Nothing remains, so ${t} is not in the list.`;}
+    else text+=`${left} ${left===1?'item remains':'items remain'}.`;
+  }
+  $('msg').textContent=text;
+  draw(v===t);
+}
+$('step').onclick=step;
+$('reset').onclick=reset;
+$('target').onchange=reset;
+reset();
+</script>
+</body>
+</html>

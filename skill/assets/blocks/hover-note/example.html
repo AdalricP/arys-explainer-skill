@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hover-note</title>
+<link rel="stylesheet" href="../../base/theme.css">
+<link rel="stylesheet" href="block.css">
+<script src="../../base/base.js"></script>
+<script src="block.js"></script>
+</head>
+<body>
+<script>
+EX.stage('hover-note', [
+  { name: 'heat at an interface', render: el => {
+      const r = EX.hoverNote(el, { paras: [
+        { id: 'hn-phonon', text: 'Heat in a crystal is carried by **phonons**: _quantised vibrations_ of the lattice.' },
+        'At a [[boundary|The surface where two different materials touch.]] some phonons pass and some are ==reflected==. The mismatch is called [[thermal boundary resistance|A temperature jump across the interface for a given heat flow.]].',
+        'A rough boundary adds [[diffuse scattering|Phonons bounce off in random directions instead of mirror-like.]] on top, which is why [[phonons|Quantised lattice vibrations.|#hn-phonon]] get stuck.' ] });
+      setTimeout(() => { const t = r.querySelectorAll('.ex-hover-note-term')[2]; if (t) t.dispatchEvent(new Event('mouseenter')); }, 100);
+      return r; } },
+  { name: 'plain, no tip open', render: el => EX.hoverNote(el, { paras: [
+      'A [[primitive|One small tested tool that does one job.]] is **not** a script. It has a _test_ and a [[sign-off|Your explicit yes that it works on real data.]].'] }) }
+]);
+</script>
+</body>
+</html>
